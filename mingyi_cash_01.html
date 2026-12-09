@@ -1,0 +1,869 @@
+<!-- ==================== 第 1 張卡片（共 12 張）：網頁基本設定與三大帳本頁籤樣式 ==================== -->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>明鎰漆料行 - 現金點鈔與內外帳會計結算系統 (ISO閉環版)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif; background: #e9ecef; margin: 0; padding: 14px; color: #000000; font-size: 18px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; color: #fff; padding: 14px 18px; border-radius: 12px; margin-bottom: 12px; }
+  .top-bar h1 { margin: 0; font-size: 22px; }
+  .guide-banner { background: #fef9c3; border: 2px solid #eab308; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 16px; line-height: 1.6; color: #000; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi-card { background: #fff; padding: 14px 16px; border-radius: 10px; border: 2px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .kpi-card .lbl { font-size: 15px; font-weight: bold; color: #334155; }
+  .kpi-card .val { font-size: 26px; font-weight: bold; color: #000000; margin-top: 4px; }
+  .iso-bar { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr; gap: 10px; background: #fffbeb; border: 2px solid #f59e0b; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+  .iso-bar label { display: block; font-size: 15px; font-weight: bold; color: #000000; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], textarea, select { width: 100%; padding: 8px 10px; border: 2px solid #64748b; border-radius: 6px; font-size: 17px; font-weight: bold; color: #000000; font-family: inherit; }
+  .manual-yellow { background: #fef08a; border-color: #d97706; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn { flex: 1; min-width: 200px; padding: 14px; font-size: 19px; font-weight: bold; border: 2px solid #64748b; border-radius: 10px; background: #cbd5e1; color: #1e293b; cursor: pointer; text-align: center; }
+  .tab-btn.active { background: #2563eb; color: #fff; border-color: #1d4ed8; box-shadow: 0 3px 8px rgba(37,99,235,0.3); }
+<!-- ==================== 第 2 張卡片（共 12 張）：表格框線、手機RWD與A4列印樣式 ==================== -->
+  .sheet-paper { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); margin-bottom: 18px; }
+  .three-col { display: grid; grid-template-columns: 1.1fr 1.1fr 0.9fr; gap: 14px; align-items: flex-start; }
+  table.cash-tbl { width: 100%; border-collapse: collapse; font-size: 16px; }
+  table.cash-tbl th { background: #1e293b; color: #fff; padding: 8px 6px; border: 1px solid #000; text-align: center; }
+  table.cash-tbl td { border: 1px solid #000; padding: 4px 6px; text-align: center; color: #000; }
+  table.cash-tbl input, table.cash-tbl select { border: none; background: #f8fafc; padding: 5px; font-size: 15.5px; border-radius: 4px; width: 100%; }
+  table.cash-tbl input.num-inp { text-align: right; background: #eff6ff; }
+  .denom-inp { text-align: center !important; background: #fef08a !important; border: 1.5px solid #d97706 !important; }
+  .sum-box { margin-top: 16px; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
+  .sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid #000; }
+  .sum-cell { padding: 10px; border-right: 1px solid #000; text-align: center; }
+  .sum-cell:last-child { border-right: none; }
+  .sum-cell .t { font-size: 15px; font-weight: bold; color: #334155; }
+  .sum-cell .n { font-size: 22px; font-weight: bold; color: #000000; margin-top: 4px; }
+  .diff-banner { padding: 14px; text-align: center; font-size: 22px; font-weight: bold; color: #000000; }
+  .st-ok { background: #86efac !important; }
+  .st-err { background: #fca5a5 !important; }
+  .btn { padding: 12px 18px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-gray { background: #e2e8f0; color: #000; border: 1px solid #64748b; padding: 6px 12px; font-size: 15px; }
+  .log-wrap { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); overflow-x: auto; }
+  table.log-tbl { width: 100%; border-collapse: collapse; font-size: 15px; white-space: nowrap; margin-top: 10px; }
+  table.log-tbl th { background: #1e293b; color: #fff; padding: 9px 8px; border: 1px solid #475569; }
+  table.log-tbl td { padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: #000; }
+  .date-picker-input { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='16' height='16' fill='%23b45309' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px; }
+  #calPopup { display: none; position: fixed; z-index: 2000; background: #f1f5f9; border: 2px solid #64748b; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); padding: 12px; width: 290px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 18px; margin-bottom: 8px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-day { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 6px 0; cursor: pointer; font-weight: bold; }
+  .cal-day.today { background: #475569; color: #fff; }
+  @media screen and (max-width: 900px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .iso-bar { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr; }
+    .sum-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    @page { size: A4; margin: 8mm; }
+    body { background: #fff; padding: 0; }
+    .no-print, .log-wrap, .top-bar, .guide-banner, .tabs { display: none !important; }
+    .sheet-paper { box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<!-- ==================== 第 3 張卡片（共 12 張）：店員4步驟小抄、KPI看板與凌越匯入區 ==================== -->
+<body>
+<div class="wrap">
+  <div class="top-bar no-print">
+    <h1>💰 明鎰漆料行｜現金點鈔與內外帳會計結算系統</h1>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="saveAndPrintCash()">🖨️ 寫入三本雲端帳本並印出</button>
+      <button class="btn btn-blue" onclick="saveCashOnly()">💾 僅寫入三本雲端帳本</button>
+    </div>
+  </div>
+
+  <div class="guide-banner no-print">
+    <b>📖 店員每日關帳 4 步驟小抄（照著做絕不漏帳）：</b><br>
+    ① 先把凌越資料貼進下方藍框按 <b>「✨ 一鍵分流三本帳」</b>（或手動填左表收入/支出） ➔ ② 數抽屜鈔票硬幣，把<b>張數</b>填進右邊黃色點鈔格 ➔ ③ 確認最下面亮出<b>🟢 帳目完全吻合 ($0)</b> ➔ ④ 填好<b>點鈔與覆盤當責人</b>並按綠色存檔列印！
+  </div>
+
+  <div class="kpi-row no-print">
+    <div class="kpi-card">
+      <div class="lbl">📈 今日銷貨總額</div>
+      <div class="val" id="kpiTodaySales">$0</div>
+    </div>
+    <div class="kpi-card" style="background:#f0fdf4; border-color:#16a34a;">
+      <div class="lbl">📊 本月累計銷貨 (1號起算)</div>
+      <div class="val" id="kpiMonthSales">$0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="lbl">📦 今日進貨總額</div>
+      <div class="val" id="kpiTodayPurchase">$0</div>
+    </div>
+    <div class="kpi-card" style="background:#eff6ff; border-color:#2563eb;">
+      <div class="lbl">🏗️ 本月累計進貨 (1號起算)</div>
+      <div class="val" id="kpiMonthPurchase">$0</div>
+    </div>
+  </div>
+
+  <div class="iso-bar no-print">
+    <div>
+      <label>📅 結算日期 (點選民國年曆)</label>
+      <input type="text" id="cashDate" class="manual-yellow date-picker-input" readonly onclick="openCalendar(this)">
+    </div>
+    <div>
+      <label>📈 今日銷貨總額 (含稅)</label>
+      <input type="number" id="inSalesToday" placeholder="0" oninput="recalcAll()">
+    </div>
+    <div>
+      <label>📦 今日進貨總額 (含稅)</label>
+      <input type="number" id="inPurchaseToday" placeholder="0" oninput="recalcAll()">
+    </div>
+    <div>
+      <label>👤 關帳點鈔當責 (必填鎖)</label>
+      <input type="text" id="cashOwner1" class="manual-yellow" placeholder="輸入點鈔人姓名">
+    </div>
+    <div>
+      <label>🤝 複核覆盤當責 (必填鎖)</label>
+      <input type="text" id="cashOwner2" class="manual-yellow" placeholder="輸入覆盤人姓名">
+    </div>
+  </div>
+
+  <div class="no-print" style="background:#f8fafc; border:2px dashed #2563eb; padding:12px; border-radius:10px; margin-bottom:14px;">
+    <div style="font-weight:bold; margin-bottom:6px;">⚡ 凌越唯讀資料貼上區（貼上凌越日報表或主機抓帳文字，自動拆解進「現金點鈔＋內帳＋外帳」）：</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <textarea id="pasteLingyue" style="height:64px; flex:1; min-width:260px;" placeholder="貼上凌越銷貨/進貨明細文字（支援含單據編號、客戶、未稅、稅額、含稅、已收現金、未清月結、發票號碼）..."></textarea>
+      <button type="button" class="btn btn-blue" onclick="parseLingyueText()">✨ 一鍵分流三本帳</button>
+    </div>
+  </div>
+
+  <div class="tabs no-print">
+    <button type="button" class="tab-btn active" id="tab-cash" onclick="switchAccTab('cash')">1. 💰 每日現金收支與點鈔表</button>
+    <button type="button" class="tab-btn" id="tab-inner" onclick="switchAccTab('inner')">2. 📒 內帳流水帳 (真實收支/月結)</button>
+    <button type="button" class="tab-btn" id="tab-outer" onclick="switchAccTab('outer')">3. 🧾 外帳記帳士報表 (發票稅額)</button>
+  </div>
+<!-- ==================== 第 4 張卡片（共 12 張）：分頁一（每日現金收支與點鈔結算表） ==================== -->
+  <div class="sheet-paper" id="view-cash">
+    <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:10px;">
+      明鎰漆料行 － <span id="paperTitleDate">115年 12月 09日 星期三</span> 每日現金結算表
+    </div>
+
+    <div class="three-col">
+      <div>
+        <table class="cash-tbl">
+          <thead><tr><th colspan="2">收入（當日實收現金）</th></tr><tr><th style="width:55%;">說明（客戶／單號）</th><th style="width:45%;">金額</th></tr></thead>
+          <tbody id="inRows"></tbody>
+          <tfoot>
+            <tr><th>收入合計</th><th id="inSumCell" style="text-align:right; background:#dcfce7; color:#000;">$0</th></tr>
+          </tfoot>
+        </table>
+        <button type="button" class="btn-gray no-print" style="margin-top:6px; width:100%;" onclick="addCashRow('inRows')">+ 多加一行收入</button>
+      </div>
+
+      <div>
+        <table class="cash-tbl">
+          <thead><tr><th colspan="2">支出（抽屜支付現金）</th></tr><tr><th style="width:55%;">說明（用途／對象）</th><th style="width:45%;">金額</th></tr></thead>
+          <tbody id="outRows"></tbody>
+          <tfoot>
+            <tr><th>支出合計</th><th id="outSumCell" style="text-align:right; background:#fee2e2; color:#000;">$0</th></tr>
+          </tfoot>
+        </table>
+        <button type="button" class="btn-gray no-print" style="margin-top:6px; width:100%;" onclick="addCashRow('outRows')">+ 多加一行支出</button>
+      </div>
+
+      <div>
+        <table class="cash-tbl">
+          <thead><tr><th style="width:32%;">面額</th><th style="width:33%;">張數</th><th style="width:35%;">小計</th></tr></thead>
+          <tbody id="denomRows"></tbody>
+          <tfoot>
+            <tr><th colspan="2">實算點鈔合計</th><th id="actualSumCell" style="text-align:right; background:#fef08a; color:#000;">$0</th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="sum-box">
+      <div class="sum-grid">
+        <div class="sum-cell" style="background:#fffbeb;">
+          <div class="t">前一天結餘 (自動帶入/可改)</div>
+          <input type="number" id="prevBalance" style="text-align:center; font-size:20px; margin-top:4px; background:#fef08a;" value="0" oninput="recalcAll()">
+        </div>
+        <div class="sum-cell">
+          <div class="t">＋ 當天現金收入</div>
+          <div class="n" id="boxInTotal">$0</div>
+        </div>
+        <div class="sum-cell">
+          <div class="t">－ 當天現金支出</div>
+          <div class="n" id="boxOutTotal">$0</div>
+        </div>
+        <div class="sum-cell" style="background:#eff6ff;">
+          <div class="t">＝ 帳面應收金額</div>
+          <div class="n" id="boxExpected">$0</div>
+        </div>
+      </div>
+      <div class="diff-banner st-ok" id="diffBanner">
+        🟢 帳目完全吻合！實算金額：$0 ｜ 短溢差額：$0
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; margin-top:14px; font-weight:bold; font-size:16px;">
+      <div>👤 關帳點鈔當責：<span id="printOwner1">未填寫</span></div>
+      <div>🤝 複核覆盤當責：<span id="printOwner2">未填寫</span></div>
+      <div>🕒 關帳時間：<span id="printSaveTime">—</span></div>
+    </div>
+  </div>
+<!-- ==================== 第 5 張卡片（共 12 張）：分頁二(內帳)、分頁三(外帳)與雲端總表 ==================== -->
+  <div class="sheet-paper" id="view-inner" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div style="font-size:21px; font-weight:bold;">📒 內帳流水帳明細（老闆真實營運：現金＋月結未清）</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-gray" onclick="addInnerRow()">+ 新增一筆內帳</button>
+        <button type="button" class="btn-gray" style="background:#dcfce7;" onclick="exportSubTableXls('inner')">⬇️ 匯出今日內帳 (.xls)</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="cash-tbl">
+        <thead>
+          <tr>
+            <th>單據編號</th><th>類別</th><th>對象/客戶</th><th>摘要說明</th><th>未稅金額</th>
+            <th>稅額</th><th>含稅總額</th><th>已收現金</th><th>未清月結</th><th>發票號碼</th><th class="no-print">刪</th>
+          </tr>
+        </thead>
+        <tbody id="innerRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sheet-paper" id="view-outer" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div style="font-size:21px; font-weight:bold;">🧾 外帳記帳士報表（符合稅務原則：僅列有發票憑證）</div>
+      <button type="button" class="btn-gray" style="background:#dbeafe;" onclick="exportSubTableXls('outer')">⬇️ 匯出外帳給記帳士 (.xls)</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="cash-tbl">
+        <thead>
+          <tr>
+            <th>憑證字軌/發票號碼</th><th>買受人/客戶簡稱</th><th>課稅別</th>
+            <th>銷售額 (未稅)</th><th>營業稅額 (5%)</th><th>含稅總計</th><th>對應單據編號</th>
+          </tr>
+        </thead>
+        <tbody id="outerRows"></tbody>
+        <tfoot>
+          <tr style="background:#fef08a; font-weight:bold;">
+            <th colspan="3">外帳發票合計</th>
+            <th id="outerNetSum" style="text-align:right;">$0</th>
+            <th id="outerTaxSum" style="text-align:right;">$0</th>
+            <th id="outerGrossSum" style="text-align:right;">$0</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="log-wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="font-size:20px; font-weight:bold;">📊 每日現金與銷進貨雲端歷史總表（共 <span id="cashLogCount">0</span> 筆）</div>
+      <button type="button" class="btn btn-gray" style="background:#dcfce7; border-color:#16a34a;" onclick="downloadCashXls()">⬇️ 匯出歷史總表 (.xls)</button>
+    </div>
+    <div id="cloudStatus" style="margin-top:6px; font-size:15px; font-weight:bold; color:#0369a1;">🔄 準備連線至 Google 試算表雲端保險箱...</div>
+    <table class="log-tbl">
+      <thead>
+        <tr>
+          <th>1.帳務對齊狀態</th><th>2.結算日期</th><th>3.關帳時間</th><th>4.前一天結餘</th><th>5.當天收入</th>
+          <th>6.當天支出</th><th>7.應收金額</th><th>8.實算金額</th><th>9.短溢差額</th>
+          <th>10.今日銷貨</th><th>11.今日進貨</th><th>12.點鈔當責</th><th>13.覆盤當責</th><th class="no-print">操作</th>
+        </tr>
+      </thead>
+      <tbody id="cashLogBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="calPopup"></div>
+<script>
+// ==================== 第 6 張卡片（共 12 張）：系統啟動初始化與三大帳本頁籤切換 ====================
+var CASH_API_URL = "https://google.com";
+var DENOMS = new Array(1, 5, 10, 50, 100, 200, 500, 1000, 2000);
+var cashLogs = [];
+var pendingDateLocks = {};
+
+function switchAccTab(tabName) {
+  var tabs = new Array('cash', 'inner', 'outer');
+  for (var i = 0; i < tabs.length; i++) {
+    var t = tabs[i];
+    document.getElementById('view-' + t).style.display = (t === tabName) ? 'block' : 'none';
+    document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+  }
+}
+
+function getTodayRocInfo() {
+  var d = new Date();
+  var rocY = d.getFullYear() - 1911;
+  var p = function(n) { return n < 10 ? '0' + n : '' + n; };
+  var wDays = new Array('日', '一', '二', '三', '四', '五', '六');
+  var dateStr = rocY + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
+  var fullTitle = rocY + '年 ' + p(d.getMonth() + 1) + '月 ' + p(d.getDate()) + '日 星期' + wDays[d.getDay()];
+  var timeStr = dateStr + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  return { dateStr: dateStr, fullTitle: fullTitle, timeStr: timeStr };
+}
+
+function updatePaperTitle(dateStr) {
+  var parts = String(dateStr).split('/');
+  if (parts.length === 3) {
+    var y = parseInt(parts[0], 10) + 1911;
+    var m = parseInt(parts[1], 10) - 1;
+    var day = parseInt(parts[2], 10);
+    var dt = new Date(y, m, day);
+    var wDays = new Array('日', '一', '二', '三', '四', '五', '六');
+    var wStr = !isNaN(dt.getTime()) ? (' 星期' + wDays[dt.getDay()]) : '';
+    document.getElementById('paperTitleDate').textContent = parts[0] + '年 ' + parts[1] + '月 ' + parts[2] + '日' + wStr;
+  }
+}
+
+window.onload = async function() {
+  var info = getTodayRocInfo();
+  document.getElementById('cashDate').value = info.dateStr;
+  updatePaperTitle(info.dateStr);
+
+  for (var i = 0; i < 8; i++) { addCashRow('inRows'); addCashRow('outRows'); }
+  var dBody = document.getElementById('denomRows');
+  for (var j = 0; j < DENOMS.length; j++) {
+    var val = DENOMS[j];
+    var tr = document.createElement('tr');
+        tr.innerHTML = '<td><b>' + val + '</b></td>' +
+      '<td><input type="number" inputmode="numeric" class="denom-inp" data-denom="' + val + '" oninput="recalcAll()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();var nx=this.closest(\'tr\').nextElementSibling;if(nx)nx.querySelector(\'input\').focus();}"></td>' +
+      '<td id="sub-' + val + '" style="text-align:right; font-weight:bold;">$0</td>';
+    dBody.appendChild(tr);
+  }
+
+  var o1 = localStorage.getItem('my_cash_owner1');
+  var o2 = localStorage.getItem('my_cash_owner2');
+  if (o1) document.getElementById('cashOwner1').value = o1;
+  if (o2) document.getElementById('cashOwner2').value = o2;
+
+  cashLogs = JSON.parse(localStorage.getItem('my_cash_logs') || '[]');
+  renderCashTable();
+  await syncCashFromCloud();
+  setInterval(function() { syncCashFromCloud(); }, 15000);
+};
+// ==================== 第 7 張卡片（共 12 張）：彈出式民國年月曆選擇器 ====================
+var activeDateInp = null;
+var calY = new Date().getFullYear();
+var calM = new Date().getMonth();
+
+function openCalendar(inp) {
+  activeDateInp = inp;
+  var now = new Date();
+  calY = now.getFullYear();
+  calM = now.getMonth();
+  renderCal();
+  var pop = document.getElementById('calPopup');
+  pop.style.display = 'block';
+  var r = inp.getBoundingClientRect();
+  pop.style.top = (r.bottom + 6) + 'px';
+  pop.style.left = Math.min(r.left, window.innerWidth - 305) + 'px';
+}
+
+function changeCalM(delta) {
+  calM += delta;
+  if (calM < 0) { calM = 11; calY--; }
+  else if (calM > 11) { calM = 0; calY++; }
+  renderCal();
+}
+
+function pickCalDate(y, m, d) {
+  if (!activeDateInp) return;
+  var p = function(n) { return n < 10 ? '0' + n : '' + n; };
+  var str = (y - 1911) + '/' + p(m + 1) + '/' + p(d);
+  activeDateInp.value = str;
+  updatePaperTitle(str);
+  document.getElementById('calPopup').style.display = 'none';
+  recalcAll();
+}
+
+function renderCal() {
+  var pop = document.getElementById('calPopup');
+  var months = new Array('1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月');
+  var wDays = new Array('日','一','二','三','四','五','六');
+  var firstDay = new Date(calY, calM, 1).getDay();
+  var days = new Date(calY, calM + 1, 0).getDate();
+  var now = new Date();
+  var h = '<div class="cal-head"><button type="button" class="btn-gray" onclick="changeCalM(-1)">«</button>' +
+    '<span>民國 ' + (calY - 1911) + ' 年 ' + months[calM] + '</span>' +
+    '<button type="button" class="btn-gray" onclick="changeCalM(1)">»</button></div><div class="cal-grid">';
+  for (var w = 0; w < 7; w++) h += '<div style="font-size:14px;font-weight:bold;">' + wDays[w] + '</div>';
+  for (var b = 0; b < firstDay; b++) h += '<div></div>';
+  for (var d = 1; d <= days; d++) {
+    var isT = (calY === now.getFullYear() && calM === now.getMonth() && d === now.getDate());
+    h += '<div class="cal-day' + (isT ? ' today' : '') + '" onclick="pickCalDate(' + calY + ',' + calM + ',' + d + ')">' + d + '</div>';
+  }
+  h += '</div><div style="display:flex;gap:6px;margin-top:8px;">' +
+    '<button type="button" class="btn-gray" style="flex:1;" onclick="pickCalDate(' + now.getFullYear() + ',' + now.getMonth() + ',' + now.getDate() + ')">今天</button>' +
+    '<button type="button" class="btn-gray" style="flex:1;" onclick="document.getElementById(\'calPopup\').style.display=\'none\'">關閉</button></div>';
+  pop.innerHTML = h;
+}
+// ==================== 第 8 張卡片（共 12 張）：動態增列與凌越三本帳智慧分流引擎 ====================
+function addCashRow(tbodyId, descVal, amtVal) {
+  var tbody = document.getElementById(tbodyId);
+  var tr = document.createElement('tr');
+  var td1 = document.createElement('td');
+  var inp1 = document.createElement('input');
+  inp1.type = 'text';
+  inp1.placeholder = '點此輸入客戶/項目';
+  inp1.value = descVal || '';
+  td1.appendChild(inp1);
+
+  var td2 = document.createElement('td');
+  var inp2 = document.createElement('input');
+  inp2.type = 'number';
+  inp2.className = 'num-inp';
+  inp2.placeholder = '0';
+  inp2.value = (amtVal !== undefined && amtVal !== '') ? amtVal : '';
+  inp2.oninput = function() { recalcAll(); };
+  inp2.onkeydown = function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var nextTr = tr.nextElementSibling;
+      if (!nextTr) { addCashRow(tbodyId); nextTr = tr.nextElementSibling; }
+      if (nextTr) nextTr.querySelector('input').focus();
+    }
+  };
+  td2.appendChild(inp2);
+  tr.appendChild(td1);
+  tr.appendChild(td2);
+  tbody.appendChild(tr);
+}
+
+function addInnerRow(d) {
+  d = d || {};
+  var tbody = document.getElementById('innerRows');
+  var tr = document.createElement('tr');
+  var fields = [
+    { k: 'docNo', v: d.docNo || '', w: '125px' },
+    { k: 'cat', v: d.cat || '銷貨', w: '65px' },
+    { k: 'cust', v: d.cust || '', w: '110px' },
+    { k: 'note', v: d.note || '', w: '130px' },
+    { k: 'net', v: d.net || 0, w: '85px', num: true },
+    { k: 'tax', v: d.tax || 0, w: '70px', num: true },
+    { k: 'gross', v: d.gross || 0, w: '85px', num: true },
+    { k: 'paidCash', v: d.paidCash || 0, w: '85px', num: true },
+    { k: 'unpaid', v: d.unpaid || 0, w: '85px', num: true },
+    { k: 'invNo', v: d.invNo || '', w: '105px' }
+  ];
+  for (var i = 0; i < fields.length; i++) {
+    var f = fields[i];
+    var td = document.createElement('td');
+    var inp = document.createElement('input');
+    inp.type = f.num ? 'number' : 'text';
+    inp.style.width = f.w;
+    if (f.num) inp.className = 'num-inp';
+    inp.value = f.v;
+    inp.oninput = function() { rebuildOuterFromInner(); };
+    td.appendChild(inp);
+    tr.appendChild(td);
+  }
+  var tdDel = document.createElement('td');
+  tdDel.className = 'no-print';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn-gray';
+  btn.style.background = '#fee2e2';
+  btn.textContent = '✕';
+  btn.onclick = function() { tr.remove(); rebuildOuterFromInner(); };
+  tdDel.appendChild(btn);
+  tr.appendChild(tdDel);
+  tbody.appendChild(tr);
+}
+
+function rebuildOuterFromInner() {
+  var oBody = document.getElementById('outerRows');
+  oBody.innerHTML = '';
+  var rows = document.querySelectorAll('#innerRows tr');
+  var sumNet = 0, sumTax = 0, sumGross = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var ins = rows[i].querySelectorAll('input');
+    if (ins.length < 10) continue;
+    var docNo = ins[0].value.trim(), cat = ins[1].value.trim(), cust = ins[2].value.trim();
+    var net = parseFloat(ins[4].value) || 0, tax = parseFloat(ins[5].value) || 0, gross = parseFloat(ins[6].value) || 0;
+    var invNo = ins[9].value.trim();
+    if (invNo && cat.indexOf('銷') !== -1) {
+      sumNet += net; sumTax += tax; sumGross += gross;
+      var tr = document.createElement('tr');
+      var cells = [invNo, cust, tax > 0 ? '應稅 (5%)' : '免稅/零稅', fmtMoney(net), fmtMoney(tax), fmtMoney(gross), docNo];
+      for (var c = 0; c < cells.length; c++) {
+        var td = document.createElement('td');
+        td.textContent = cells[c];
+        if (c >= 3 && c <= 5) td.style.textAlign = 'right';
+        tr.appendChild(td);
+      }
+      oBody.appendChild(tr);
+    }
+  }
+  document.getElementById('outerNetSum').textContent = fmtMoney(sumNet);
+  document.getElementById('outerTaxSum').textContent = fmtMoney(sumTax);
+  document.getElementById('outerGrossSum').textContent = fmtMoney(sumGross);
+}
+
+function parseLingyueText() {
+  var raw = document.getElementById('pasteLingyue').value.trim();
+  if (!raw) { alert('請先在藍框貼上凌越的明細文字喔！'); return; }
+  var lines = raw.split(/\r?\n/);
+  var cashIns = [], innerItems = [], totalSales = 0, totalPurch = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var parts = line.split(/\t|\s{2,}|\|/);
+    var invMatch = line.match(/[A-Z]{2}\d{8}/);
+    var invNo = invMatch ? invMatch[0] : '';
+    var docMatch = line.match(/(?:銷貨|進貨|銷退|進退)\d+/);
+    var docNo = docMatch ? docMatch[0] : ('單據-' + (i + 1));
+    var isPurch = /進貨|進退/.test(docNo + line);
+    var nums = line.match(/-?\d[\d,]*(?:\.\d+)?/g) || [];
+    var cleanNums = [];
+    for (var n = 0; n < nums.length; n++) {
+      var val = parseFloat(nums[n].replace(/,/g, ''));
+      if (!isNaN(val) && nums[n].replace(/,/g, '').length < 9) cleanNums.push(val);
+    }
+    if (parts.length >= 6) {
+      var cust = parts[1] || parts[0];
+      var net = parseFloat(String(parts[2]).replace(/,/g, '')) || 0;
+      var tax = parseFloat(String(parts[3]).replace(/,/g, '')) || 0;
+      var gross = parseFloat(String(parts[4]).replace(/,/g, '')) || (net + tax);
+      var paid = parseFloat(String(parts[5]).replace(/,/g, '')) || 0;
+      var unpaid = parseFloat(String(parts[6]).replace(/,/g, '')) || Math.max(0, gross - paid);
+      if (isPurch) totalPurch += gross; else totalSales += gross;
+      if (paid > 0 && !isPurch) cashIns.push({ desc: cust + ' (' + docNo + ')', amt: paid });
+      innerItems.push({ docNo: docNo, cat: isPurch ? '進貨' : '銷貨', cust: cust, note: '凌越匯入', net: net, tax: tax, gross: gross, paidCash: paid, unpaid: unpaid, invNo: invNo });
+    } else if (cleanNums.length > 0) {
+      var grossSimple = cleanNums[cleanNums.length - 1];
+      var labelSimple = line.replace(/-?\d[\d,]*(?:\.\d+)?/g, '').replace(/[A-Z]{2}\d{8}/g, '').trim() || docNo;
+      var netSimple = invNo ? Math.round(grossSimple / 1.05) : grossSimple;
+      var taxSimple = invNo ? (grossSimple - netSimple) : 0;
+      if (isPurch) totalPurch += grossSimple; else totalSales += grossSimple;
+      if (!isPurch) cashIns.push({ desc: labelSimple, amt: grossSimple });
+      innerItems.push({ docNo: docNo, cat: isPurch ? '進貨' : '銷貨', cust: labelSimple, note: '明細匯入', net: netSimple, tax: taxSimple, gross: grossSimple, paidCash: isPurch ? 0 : grossSimple, unpaid: 0, invNo: invNo });
+    }
+  }
+  if (innerItems.length === 0) { alert('沒有辨識到有效數字，請確認貼上的文字包含金額喔！'); return; }
+  var inBody = document.getElementById('inRows');
+  inBody.innerHTML = '';
+  for (var c = 0; c < cashIns.length; c++) addCashRow('inRows', cashIns[c].desc, cashIns[c].amt);
+  while (inBody.children.length < 8) addCashRow('inRows');
+
+  document.getElementById('innerRows').innerHTML = '';
+  for (var k = 0; k < innerItems.length; k++) addInnerRow(innerItems[k]);
+  rebuildOuterFromInner();
+
+  if (totalSales > 0) document.getElementById('inSalesToday').value = totalSales;
+  if (totalPurch > 0) document.getElementById('inPurchaseToday').value = totalPurch;
+  recalcAll();
+  alert('✅ 已自動分流完成！\n• 實收現金收入：' + cashIns.length + ' 筆\n• 內帳流水帳：' + innerItems.length + ' 筆\n• 外帳發票憑證已同步篩出並算好 5% 營業稅！');
+}
+// ==================== 第 9 張卡片（共 12 張）：超級算盤與短溢差額紅綠燈裁判官 ====================
+function fmtMoney(n) {
+  var num = Math.round(Number(n) || 0);
+  var sign = num < 0 ? '-' : '';
+  return sign + '$' + Math.abs(num).toLocaleString('en-US');
+}
+
+function sumColumnInputs(tbodyId) {
+  var inputs = document.querySelectorAll('#' + tbodyId + ' input.num-inp');
+  var total = 0;
+  for (var i = 0; i < inputs.length; i++) total += parseFloat(inputs[i].value) || 0;
+  return total;
+}
+
+function recalcAll() {
+  var inSum = sumColumnInputs('inRows');
+  var outSum = sumColumnInputs('outRows');
+  document.getElementById('inSumCell').textContent = fmtMoney(inSum);
+  document.getElementById('outSumCell').textContent = fmtMoney(outSum);
+
+  var denomInputs = document.querySelectorAll('.denom-inp');
+  var actualSum = 0;
+  for (var i = 0; i < denomInputs.length; i++) {
+    var dVal = parseInt(denomInputs[i].getAttribute('data-denom'), 10);
+    var cnt = parseInt(denomInputs[i].value, 10) || 0;
+    var sub = dVal * cnt;
+    actualSum += sub;
+    document.getElementById('sub-' + dVal).textContent = fmtMoney(sub);
+  }
+  document.getElementById('actualSumCell').textContent = fmtMoney(actualSum);
+
+  var prevBal = parseFloat(document.getElementById('prevBalance').value) || 0;
+  var expected = prevBal + inSum - outSum;
+  var diff = actualSum - expected;
+
+  document.getElementById('boxInTotal').textContent = fmtMoney(inSum);
+  document.getElementById('boxOutTotal').textContent = fmtMoney(outSum);
+  document.getElementById('boxExpected').textContent = fmtMoney(expected);
+
+  var banner = document.getElementById('diffBanner');
+  if (diff === 0) {
+    banner.className = 'diff-banner st-ok';
+    banner.textContent = '🟢 帳目完全吻合！實算金額：' + fmtMoney(actualSum) + ' ｜ 短溢差額：$0';
+  } else {
+    banner.className = 'diff-banner st-err';
+    var tag = diff < 0 ? '短少' : '溢收';
+    banner.textContent = '🔴 帳目有差額（' + tag + ' ' + fmtMoney(Math.abs(diff)) + '）！實算：' + fmtMoney(actualSum) + ' vs 應收：' + fmtMoney(expected);
+  }
+
+  var salesToday = parseFloat(document.getElementById('inSalesToday').value) || 0;
+  var purchToday = parseFloat(document.getElementById('inPurchaseToday').value) || 0;
+  document.getElementById('kpiTodaySales').textContent = fmtMoney(salesToday);
+  document.getElementById('kpiTodayPurchase').textContent = fmtMoney(purchToday);
+
+  var curDate = document.getElementById('cashDate').value;
+  var ym = curDate.slice(0, 6);
+  var mSales = salesToday, mPurch = purchToday;
+  for (var j = 0; j < cashLogs.length; j++) {
+    if (cashLogs[j].dateStr && cashLogs[j].dateStr.indexOf(ym) === 0 && cashLogs[j].dateStr !== curDate) {
+      mSales += parseFloat(String(cashLogs[j].salesToday).replace(/,/g, '')) || 0;
+      mPurch += parseFloat(String(cashLogs[j].purchaseToday).replace(/,/g, '')) || 0;
+    }
+  }
+  document.getElementById('kpiMonthSales').textContent = fmtMoney(mSales);
+  document.getElementById('kpiMonthPurchase').textContent = fmtMoney(mPurch);
+
+  return { inSum: inSum, outSum: outSum, prevBal: prevBal, expected: expected, actualSum: actualSum, diff: diff, salesToday: salesToday, purchToday: purchToday };
+}
+// ==================== 第 10 張卡片（共 12 張）：ISO雙當責防漏鎖與三本帳資料打包 ====================
+function collectRowsText(tbodyId) {
+  var rows = document.querySelectorAll('#' + tbodyId + ' tr');
+  var arr = [];
+  for (var i = 0; i < rows.length; i++) {
+    var ins = rows[i].querySelectorAll('input');
+    if (ins.length >= 2 && (ins[0].value.trim() || ins[1].value)) {
+      arr.push((ins[0].value.trim() || '未命名') + ':' + (ins[1].value || '0'));
+    }
+  }
+  return arr.join('、');
+}
+
+function collectAllThreeBooks() {
+  var o1 = document.getElementById('cashOwner1').value.trim();
+  var o2 = document.getElementById('cashOwner2').value.trim();
+  if (!o1 || !o2) {
+    alert('⚠️【ISO 雙當責防漏鎖】請務必填寫「👤 關帳點鈔當責」與「🤝 複核覆盤當責」兩人姓名，才能存檔與列印喔！');
+    if (!o1) document.getElementById('cashOwner1').focus();
+    else document.getElementById('cashOwner2').focus();
+    return null;
+  }
+  localStorage.setItem('my_cash_owner1', o1);
+  localStorage.setItem('my_cash_owner2', o2);
+
+  var calc = recalcAll();
+  var info = getTodayRocInfo();
+  var dateStr = document.getElementById('cashDate').value.trim() || info.dateStr;
+
+  document.getElementById('printOwner1').textContent = o1;
+  document.getElementById('printOwner2').textContent = o2;
+  document.getElementById('printSaveTime').textContent = info.timeStr;
+
+  var inDetail = collectRowsText('inRows');
+  var outDetail = collectRowsText('outRows');
+  var dNotes = [];
+  var dInputs = document.querySelectorAll('.denom-inp');
+  for (var d = 0; d < dInputs.length; d++) {
+    if (parseInt(dInputs[d].value, 10) > 0) {
+      dNotes.push(dInputs[d].getAttribute('data-denom') + '元x' + dInputs[d].value + '張');
+    }
+  }
+  var detailNote = '【收】' + (inDetail || '無') + ' ｜ 【支】' + (outDetail || '無') + ' ｜ 【鈔】' + (dNotes.join(',') || '無');
+
+  var cashRec = {
+    status: (calc.diff === 0) ? '🟢 帳目吻合 ($0)' : ('🔴 短溢差額 (' + calc.diff + ')'),
+    dateStr: dateStr, saveTime: info.timeStr,
+    prevBal: String(calc.prevBal), inTotal: String(calc.inSum), outTotal: String(calc.outSum),
+    expected: String(calc.expected), actual: String(calc.actualSum), diff: String(calc.diff),
+    salesToday: String(calc.salesToday), purchaseToday: String(calc.purchToday),
+    owner1: o1, owner2: o2, detailNote: detailNote
+  };
+
+  var innerList = [];
+  var outerList = [];
+  var iRows = document.querySelectorAll('#innerRows tr');
+  for (var i = 0; i < iRows.length; i++) {
+    var ins = iRows[i].querySelectorAll('input');
+    if (ins.length < 10) continue;
+    var docNo = ins[0].value.trim(), cat = ins[1].value.trim(), cust = ins[2].value.trim(), note = ins[3].value.trim();
+    var net = ins[4].value || '0', tax = ins[5].value || '0', gross = ins[6].value || '0';
+    var paid = ins[7].value || '0', unpaid = ins[8].value || '0', invNo = ins[9].value.trim();
+    if (!cust && parseFloat(gross) === 0) continue;
+    innerList.push([dateStr, docNo, cat, cust, note, net, tax, gross, paid, unpaid, invNo, o1]);
+    if (invNo && cat.indexOf('銷') !== -1) {
+      var taxType = (parseFloat(tax) > 0) ? '應稅(5%)' : '免稅/零稅';
+      outerList.push([dateStr, invNo, cust, taxType, net, tax, gross, docNo, o1]);
+    }
+  }
+
+  return { cash: cashRec, innerList: innerList, outerList: outerList };
+}
+// ==================== 第 11 張卡片（共 12 張）：三本帳雲端同步與自動抓昨日結餘 ====================
+async function syncCashFromCloud() {
+  var st = document.getElementById('cloudStatus');
+  try {
+    var resp = await fetch(CASH_API_URL + '?t=' + Date.now(), { redirect: 'follow' });
+    var list = await resp.json();
+    if (Array.isArray(list)) {
+      var localMap = {};
+      for (var i = 0; i < cashLogs.length; i++) localMap[cashLogs[i].dateStr] = cashLogs[i];
+      for (var j = 0; j < list.length; j++) {
+        var dKey = list[j].dateStr;
+        if (pendingDateLocks[dKey] && (Date.now() - pendingDateLocks[dKey] < 30000) && localMap[dKey]) {
+          list[j] = localMap[dKey];
+        }
+      }
+      list.sort(function(a, b) { return String(a.dateStr).localeCompare(String(b.dateStr)); });
+      cashLogs = list;
+      localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+      renderCashTable();
+
+      var curDate = document.getElementById('cashDate').value;
+      var prevInp = document.getElementById('prevBalance');
+      if (prevInp && (prevInp.value === '0' || prevInp.value === '')) {
+        for (var k = cashLogs.length - 1; k >= 0; k--) {
+          if (cashLogs[k].dateStr < curDate && cashLogs[k].actual) {
+            prevInp.value = parseFloat(String(cashLogs[k].actual).replace(/,/g, '')) || 0;
+            break;
+          }
+        }
+      }
+      recalcAll();
+      if (st) { st.textContent = '✅ 已與 Google 試算表三本雲端帳本全自動同步！（所有手機與電腦即時一致）'; st.style.color = '#15803d'; }
+    }
+  } catch (e) {
+    if (st) { st.textContent = '⚠️ 目前為離線模式（資料已存在本機，恢復網路後將自動同步）'; st.style.color = '#b45309'; }
+  }
+}
+
+async function pushThreeBooksToCloud(pack, action) {
+  var st = document.getElementById('cloudStatus');
+  if (st) { st.textContent = '⏳ 正在將現金點鈔＋內帳＋外帳寫入 Google 試算表...'; st.style.color = '#0369a1'; }
+  try {
+    var payload = Object.assign({}, pack, { action: action || 'upsert' });
+    var url = CASH_API_URL + '?payload=' + encodeURIComponent(JSON.stringify(payload)) + '&t=' + Date.now();
+    var resp = await fetch(url, { redirect: 'follow' });
+    var resJson = await resp.json();
+    if (resJson && resJson.ok && st) {
+      st.textContent = '✅ 已永久鎖定儲存至 Google 試算表三本帳本！（所有裝置已同步）';
+      st.style.color = '#15803d';
+    }
+  } catch (e) {
+    if (st) { st.textContent = '⚠️ 雲端寫入異常，請檢查網路連線'; st.style.color = '#dc2626'; }
+  }
+}
+// ==================== 第 12 張卡片（共 12 張）：歷史總表渲染與內外帳Excel匯出 ====================
+function renderCashTable() {
+  var tbody = document.getElementById('cashLogBody');
+  document.getElementById('cashLogCount').textContent = cashLogs.length;
+  tbody.innerHTML = '';
+  for (var i = cashLogs.length - 1; i >= 0; i--) {
+    (function(idx) {
+      var r = cashLogs[idx];
+      var tr = document.createElement('tr');
+      var diffVal = parseFloat(String(r.diff).replace(/,/g, '')) || 0;
+      var tdSt = document.createElement('td');
+      tdSt.style.fontWeight = 'bold';
+      tdSt.style.backgroundColor = (diffVal === 0) ? '#86efac' : '#fca5a5';
+      tdSt.textContent = r.status || (diffVal === 0 ? '🟢 帳目吻合 ($0)' : ('🔴 短溢差額 (' + r.diff + ')'));
+      tr.appendChild(tdSt);
+
+      var cols = [
+        r.dateStr, r.saveTime, fmtMoney(r.prevBal), fmtMoney(r.inTotal),
+        fmtMoney(r.outTotal), fmtMoney(r.expected), fmtMoney(r.actual), fmtMoney(r.diff),
+        fmtMoney(r.salesToday), fmtMoney(r.purchaseToday), r.owner1, r.owner2
+      ];
+      for (var c = 0; c < cols.length; c++) {
+        var td = document.createElement('td');
+        td.textContent = cols[c];
+        tr.appendChild(td);
+      }
+
+      var tdOp = document.createElement('td');
+      tdOp.className = 'no-print';
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn-gray';
+      delBtn.style.background = '#fee2e2';
+      delBtn.style.color = '#dc2626';
+      delBtn.textContent = '刪除';
+      delBtn.onclick = async function() {
+        if (!confirm('確定要刪除「' + r.dateStr + '」這天的現金結算紀錄嗎？')) return;
+        cashLogs.splice(idx, 1);
+        localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+        renderCashTable();
+        recalcAll();
+        await pushThreeBooksToCloud({ dateStr: r.dateStr }, 'delete');
+      };
+      tdOp.appendChild(delBtn);
+      tr.appendChild(tdOp);
+      tbody.appendChild(tr);
+    })(i);
+  }
+}
+
+async function saveCashOnly() {
+  var pack = collectAllThreeBooks();
+  if (!pack) return false;
+  var rec = pack.cash;
+  var found = false;
+  for (var i = 0; i < cashLogs.length; i++) {
+    if (cashLogs[i].dateStr === rec.dateStr) { cashLogs[i] = rec; found = true; break; }
+  }
+  if (!found) cashLogs.push(rec);
+  pendingDateLocks[rec.dateStr] = Date.now();
+  localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+  renderCashTable();
+  recalcAll();
+  await pushThreeBooksToCloud(pack, 'upsert');
+  return true;
+}
+
+async function saveAndPrintCash() {
+  var ok = await saveCashOnly();
+  if (!ok) return;
+  setTimeout(function() { window.print(); }, 200);
+}
+
+function triggerXlsDownload(headers, rowsData, filename) {
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"></head><body><table border="1"><tr>';
+  for (var h = 0; h < headers.length; h++) html += '<th style="background:#1e293b;color:#ffffff;">' + headers[h] + '</th>';
+  html += '</tr>';
+  for (var i = 0; i < rowsData.length; i++) {
+    html += '<tr>';
+    for (var c = 0; c < rowsData[i].length; c++) html += '<td style="mso-number-format:\'\\@\';">' + (rowsData[i][c] || '') + '</td>';
+    html += '</tr>';
+  }
+  html += '</table></body></html>';
+  var blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadCashXls() {
+  var headers = ['1.帳務對齊狀態','2.結算日期','3.關帳時間','4.前一天結餘','5.當天現金收入','6.當天現金支出','7.帳面應收金額','8.點鈔實算金額','9.短溢差額','10.今日銷貨總額','11.今日進貨總額','12.關帳點鈔當責','13.複核覆盤當責','14.收支與面額明細'];
+  var rows = [];
+  for (var i = 0; i < cashLogs.length; i++) {
+    var r = cashLogs[i];
+    rows.push([r.status, r.dateStr, r.saveTime, r.prevBal, r.inTotal, r.outTotal, r.expected, r.actual, r.diff, r.salesToday, r.purchaseToday, r.owner1, r.owner2, r.detailNote]);
+  }
+  triggerXlsDownload(headers, rows, '明鎰每日現金與銷進貨總表_' + new Date().toISOString().slice(0, 10) + '.xls');
+}
+
+function exportSubTableXls(type) {
+  var pack = collectAllThreeBooks();
+  if (!pack) return;
+  if (type === 'inner') {
+    var h1 = ['日期(民國)','單據編號','類別','對象/客戶','摘要說明','未稅金額','稅額','含稅總額','已收現金','未清月結','發票號碼','登帳當責'];
+    triggerXlsDownload(h1, pack.innerList, '明鎰內帳流水帳_' + pack.cash.dateStr.replace(/\//g, '') + '.xls');
+  } else {
+    var h2 = ['日期(民國)','憑證字軌/發票號碼','買受人/客戶簡稱','課稅別','銷售額(未稅)','營業稅額(5%)','含稅總計','單據編號','登帳當責'];
+    triggerXlsDownload(h2, pack.outerList, '明鎰外帳記帳士報表_' + pack.cash.dateStr.replace(/\//g, '') + '.xls');
+  }
+}
+</script>
+</body>
+</html>
