@@ -1,0 +1,1182 @@
+<!-- ==================== 第 1 張卡片（共 12 張）：終極零卡死重寫版視覺樣式與列印安全門 ==================== -->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>明鎰漆料行 - 叫貨提醒、報價核定、調色登記與送貨簽收閉環系統</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif; background: #e9ecef; margin: 0; padding: 14px; color: #000000; font-size: 17px; }
+  .wrap { max-width: 1420px; margin: 0 auto; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 12px; margin-bottom: 12px; }
+  .top-bar h1 { margin: 0; font-size: 21px; }
+  .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn { padding: 11px 18px; font-size: 17px; font-weight: bold; border: 2px solid #64748b; border-radius: 10px; background: #fff; color: #000; cursor: pointer; }
+  .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi-card { background: #fff; padding: 12px 15px; border-radius: 10px; border: 2px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.08); cursor: pointer; }
+  .kpi-card .lbl { font-size: 15px; font-weight: bold; color: #334155; }
+  .kpi-card .val { font-size: 26px; font-weight: bold; color: #000; margin-top: 4px; }
+  .kpi-alert { background: #fca5a5 !important; border-color: #dc2626 !important; }
+  .kpi-purple { background: #f3e8ff !important; border-color: #9333ea !important; }
+  .kpi-blue { background: #dbeafe !important; border-color: #2563eb !important; }
+  .kpi-ok { background: #86efac !important; border-color: #16a34a !important; }
+  .box-panel { background: #fff; padding: 16px; border-radius: 12px; border: 2px solid #cbd5e1; box-shadow: 0 3px 10px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; }
+  .form-item { display: flex; flex-direction: column; }
+  .form-item label { font-size: 15px; font-weight: bold; color: #000; margin-bottom: 5px; display: block; }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; border: 2px solid #64748b; border-radius: 6px; font-size: 16px; font-weight: bold; color: #000; font-family: inherit; }
+  .req-yellow { background: #fef08a; border-color: #d97706; }
+  .btn { padding: 10px 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-purple { background: #7e22ce; color: #fff; }
+  .btn-orange { background: #ea580c; color: #fff; }
+  .btn-gray { background: #e2e8f0; color: #000; border: 1px solid #64748b; padding: 6px 10px; font-size: 15px; }
+  .boss-bar { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .boss-bar h2 { margin: 0 0 8px 0; font-size: 19px; color: #92400e; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 14px; font-weight: bold; color: #000; }
+  .st-red { background: #fca5a5; border: 1.5px solid #dc2626; }
+  .st-yellow { background: #fde047; border: 1.5px solid #ca8a04; }
+  .st-blue { background: #93c5fd; border: 1.5px solid #2563eb; }
+  .st-gray { background: #cbd5e1; border: 1.5px solid #475569; }
+  .st-green { background: #86efac; border: 1.5px solid #16a34a; }
+  .tag-keep { background: #7e22ce; color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 13px; font-weight: bold; }
+  .tag-shelf { background: #15803d; color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 13px; font-weight: bold; }
+  .tag-tint { background: #be185d; color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 13px; font-weight: bold; }
+  table.ord-tbl, table.sub-tbl { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; }
+  table.ord-tbl th { background: #0f172a; color: #fff; padding: 9px 6px; border: 1px solid #475569; text-align: center; }
+  table.ord-tbl td { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; color: #000; vertical-align: middle; }
+  table.sub-tbl th { background: #334155; color: #fff; padding: 7px 5px; border: 1px solid #64748b; text-align: center; }
+  table.sub-tbl td { border: 1px solid #94a3b8; padding: 5px; text-align: center; }
+  .thumb-img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 2px solid #16a34a; cursor: pointer; }
+  #printArea { display: none; }
+  @media screen and (max-width: 900px) { .kpi-row, .form-grid { grid-template-columns: 1fr; } }
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { display: block !important; position: fixed; left: 0; top: 0; width: 100%; padding: 8mm; background: #fff; color: #000; }
+  }
+</style>
+</head>
+<!-- ==================== 第 2 張卡片（共 12 張）：頂部導覽、85單位庫、老闆king語音條與四大分頁按鈕 ==================== -->
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <h1>🚚 明鎰漆料行｜叫貨提醒、報價核定、調色登記與送貨簽收閉環系統</h1>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-purple" onclick="toggleBox('lyDictBox')">📚 載入凌越客戶/品名參考價</button>
+      <button type="button" class="btn btn-blue" onclick="toggleBox('aiReaderBox')">🤖 AI 讀單小助理</button>
+      <button type="button" class="btn btn-green" onclick="syncAllData()">🔄 同步更新 / JSON冷備份</button>
+    </div>
+  </div>
+
+  <div class="box-panel" id="lyDictBox" style="display:none; background:#faf5ff; border:2px dashed #7e22ce;">
+    <div style="font-size:18px; font-weight:bold; color:#581c87; margin-bottom:6px;">📚 貼上凌越唯讀抓出的「客戶名單 / 品名 / 參考價」（儲存在本機瀏覽器，絕不含任何匯款帳號）</div>
+    <textarea id="lyDictInput" rows="3" placeholder="格式範例（每行一筆）：&#10;CUST:景鴻興業有限公司&#10;ITEM:虹牌 450 水泥漆 5G|1450|1180"></textarea>
+    <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="btn btn-purple" onclick="importLyDict()">✅ 匯入快選資料庫</button>
+      <button type="button" class="btn-gray" onclick="document.getElementById('jsonRestoreInp').click()">📂 匯入還原 JSON 備份檔</button>
+      <input type="file" id="jsonRestoreInp" accept=".json" style="display:none;" onchange="importFullJsonBackup(this)">
+      <span id="lyDictCountMsg" style="font-weight:bold; color:#6b21a8;">目前本機已載入：0 位客戶 / 0 項油漆</span>
+    </div>
+  </div>
+  <datalist id="custDataList"></datalist>
+  <datalist id="itemDataList"></datalist>
+  <datalist id="unitDataList">
+    <option value="5G"><option value="1G"><option value="1L"><option value="18L"><option value="10L"><option value="5L"><option value="3.785L"><option value="3L"><option value="2.8L"><option value="4.5L"><option value="0.5G"><option value="0.5L"><option value="0.25G"><option value="15KG"><option value="16KG"><option value="20KG"><option value="5KG"><option value="4KG"><option value="1T"><option value="50G"><option value="50g/罐">
+    <option value="桶"><option value="大桶"><option value="小桶"><option value="罐"><option value="小罐"><option value="瓶"><option value="支"><option value="把"><option value="組"><option value="套"><option value="批"><option value="箱"><option value="盒"><option value="包"><option value="袋"><option value="捲"><option value="條"><option value="片"><option value="塊"><option value="張"><option value="本"><option value="打"><option value="雙"><option value="對"><option value="付"><option value="個"><option value="只"><option value="粒"><option value="顆"><option value="台"><option value="座"><option value="具"><option value="件"><option value="式"><option value="項"><option value="次"><option value="天"><option value="工"><option value="公尺"><option value="公分"><option value="公釐"><option value="台尺"><option value="才"><option value="坪"><option value="平方公尺"><option value="公斤"><option value="公克"><option value="公升"><option value="加侖"><option value="磅"><option value="兩"><option value="錢"><option value="分"><option value="寸"><option value="尺"><option value="碼"><option value="捆"><option value="束"><option value="串"><option value="排"><option value="面"><option value="扇"><option value="樘"><option value="管">
+  </datalist>
+
+  <div class="boss-bar">
+    <h2>👑 老闆king 3 秒快手交辦條（支援手機語音輸入 • 點一下全店 3 人螢幕秒同步！）</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <select id="bossQuickType" style="width:210px; background:#fef08a;">
+        <option value="老闆king已向廠商叫貨">📦 老闆king已向廠商叫貨</option>
+        <option value="老闆king急單插隊先送">🔥 老闆king急單插隊先送</option>
+        <option value="老闆king代收/拿零用">💰 老闆king代收/拿零用錢</option>
+        <option value="老闆king臨時交代事項">🗣️ 老闆king臨時交代事項</option>
+      </select>
+      <input type="text" id="bossQuickText" style="flex:1; min-width:240px; font-size:18px;" placeholder="點右邊麥克風講話，或輸入：廠商/客人＋品名桶數...">
+      <button type="button" class="btn btn-orange" onclick="startVoiceInput('bossQuickText')">🎤 語音講話</button>
+      <button type="button" class="btn btn-red" onclick="addBossQuickNote()">⚡ 立即廣播給全店</button>
+    </div>
+    <div id="bossBroadcastList" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" id="tabBtn-orders" onclick="switchMainTab('orders')">📋 1. 叫貨與送貨任務看板</button>
+    <button type="button" class="tab-btn" id="tabBtn-quotes" onclick="switchMainTab('quotes')">📝 2. 工程報價單 (老闆king核定鎖)</button>
+    <button type="button" class="tab-btn" id="tabBtn-tints" onclick="switchMainTab('tints')">🎨 3. 客製調色專屬登記表 (永久保存)</button>
+    <button type="button" class="tab-btn" id="tabBtn-closed" onclick="switchMainTab('closed')">✅ 4. 每日已閉環簽收庫 (價格核對完成)</button>
+  </div>
+<!-- ==================== 第 3 張卡片（共 12 張）：分頁1建單表單(含6A凌越單號)與完美對齊明細表頭 ==================== -->
+  <div id="panel-orders">
+    <div class="kpi-row">
+      <div class="kpi-card kpi-alert" onclick="setOrderFilter('uncalled')">
+        <div class="lbl">🚨 1. 客下訂尚未向廠商叫貨</div>
+        <div class="val" id="kpiUncalled">0 筆</div>
+      </div>
+      <div class="kpi-card kpi-purple" onclick="setOrderFilter('keep')">
+        <div class="lbl">🟣 2. 倉庫客訂保留 (勿上架!)</div>
+        <div class="val" id="kpiKeep">0 筆</div>
+      </div>
+      <div class="kpi-card kpi-blue" onclick="setOrderFilter('shipping')">
+        <div class="lbl">🚚 3. 運送中 / 待價格檢查閉環</div>
+        <div class="val" id="kpiShipping">0 筆</div>
+      </div>
+      <div class="kpi-card kpi-ok" onclick="setOrderFilter('all')">
+        <div class="lbl">📋 4. 顯示全部進行中訂單</div>
+        <div class="val" id="kpiAllActive">0 筆</div>
+      </div>
+    </div>
+
+    <div class="box-panel" id="aiReaderBox" style="display:none; background:#eff6ff; border:2px dashed #2563eb;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <div style="font-size:18px; font-weight:bold; color:#1e40af;">🤖 AI 讀單小助理（貼上 LINE 文字，或按 Ctrl+V 貼上 LINE 手寫訂單/進貨單截圖！）</div>
+        <button type="button" class="btn-gray" onclick="setGeminiKey()">🔑 設定免費 Gemini 識圖金鑰 (存本機)</button>
+      </div>
+      <textarea id="aiRawInput" rows="3" placeholder="1. 直接貼上客人 LINE 訂貨文字&#10;2. 或按 Win+Shift+S 截圖 LINE 手寫單照片後，點這裡按 Ctrl+V 貼上圖片！"></textarea>
+      <div id="aiImgPreview" style="margin-top:8px;"></div>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-blue" onclick="runAiParseOrder()">✨ AI 自動拆解填入下方訂單明細</button>
+        <button type="button" class="btn-gray" onclick="clearAiBox()">清空重來</button>
+        <span id="aiStatusMsg" style="font-weight:bold; color:#0369a1; align-self:center;"></span>
+      </div>
+    </div>
+
+    <div class="box-panel">
+      <div style="font-size:19px; font-weight:bold; margin-bottom:10px;">📝 新增客下訂 / 叫貨 / 倉庫分流（支援逐項標記有貨/缺貨、自動算應收總金額）</div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label>1. 訂單來源 / 倉庫分流 *</label>
+          <select id="ordPurpose" class="req-yellow">
+            <option value="客訂保留">🟣 客訂保留 (勿上架! 專屬留貨)</option>
+            <option value="客訂待叫貨">🚨 客訂尚無現貨 (需向廠商叫貨)</option>
+            <option value="補庫存上架">🟢 廠商進貨補庫存 (可直接上架)</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>2A. 客戶名稱 (請款對象) *</label>
+          <input type="text" id="ordCust" list="custDataList" class="req-yellow" placeholder="打兩字可選老客戶...">
+        </div>
+        <div class="form-item">
+          <label>2B. 工地案名 / 送貨地點</label>
+          <input type="text" id="ordSiteName" placeholder="例：中和遠東世紀廣場 (自取免填)">
+        </div>
+        <div class="form-item">
+          <label>3. 配送方式與急迫度 *</label>
+          <select id="ordShipType" class="req-yellow">
+            <option value="🚚 需配送單位送貨">🚚 需配送單位送貨</option>
+            <option value="🔥 老闆king急單最優先">🔥 老闆king急單最優先 (置頂!)</option>
+            <option value="🏪 客人來店自取">🏪 客人來店自取</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>4. 工地收貨死線 / 預計時間</label>
+          <input type="text" id="ordDeadline" placeholder="例：今日 16:30 前 / 明日上午">
+        </div>
+        <div class="form-item">
+          <label>5. 建單接單人員 *</label>
+          <select id="ordCreator" class="req-yellow">
+            <option value="門市後勤">👩‍💻 門市後勤</option>
+            <option value="老闆king">👑 老闆king</option>
+            <option value="配送單位">🚚 配送單位</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>6A. 凌越銷貨單號 (任務ID，可留空自動編)</label>
+          <input type="text" id="ordLyNo" placeholder="例：011512090001">
+        </div>
+        <div class="form-item">
+          <label>6B. 整單特別備註</label>
+          <input type="text" id="ordNote" placeholder="例：附出廠證明、工地聯絡電話">
+        </div>
+      </div>
+
+      <div style="margin-top:12px; overflow-x:auto;">
+        <table class="sub-tbl">
+          <thead>
+            <tr>
+              <th style="width:18%;">品名 (支援凌越快選) *</th>
+              <th style="width:10%;">容量/規格</th>
+              <th style="width:26%;">🎨 調色廠牌 / 色號 / 活備註</th>
+              <th style="width:11%;">單項貨況 *</th>
+              <th style="width:8%;">數量 *</th>
+              <th style="width:11%;">單價</th>
+              <th style="width:11%;">小計</th>
+              <th style="width:5%;">刪</th>
+            </tr>
+          </thead>
+          <tbody id="orderItemRows"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-gray" onclick="addOrderSubRow()">➕ 新增一列品項</button>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <label style="margin:0; font-size:17px; cursor:pointer;"><input type="checkbox" id="ordAddTax" onchange="recalcOrderSubTotal()"> 外加 5% 營業稅</label>
+          <div style="font-size:21px; font-weight:bold; color:#b91c1c;">💰 應收總金額：<span id="ordGrandTotal">$0</span></div>
+          <button type="button" class="btn btn-green" onclick="createNewOrder()">✅ 確認建單並同步全店螢幕</button>
+        </div>
+      </div>
+    </div>
+<!-- ==================== 第 4 張卡片（共 12 張）：分頁1任務總看板與分頁2(最新升級版工程報價單) ==================== -->
+    <div class="box-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:19px; font-weight:bold;">📋 全店進行中任務總看板（共 <span id="ordCount">0</span> 筆）</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="searchOrderInp" style="width:250px;" placeholder="🔍 搜尋客戶/工地/品名/調色號..." oninput="renderOrders()">
+          <button type="button" class="btn-gray" onclick="setOrderFilter('all')">顯示全部進行中</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ord-tbl">
+          <thead>
+            <tr>
+              <th>單號 / 時間</th>
+              <th>倉庫分流 & 調色防呆</th>
+              <th>客戶名稱 & 工地案名</th>
+              <th>品名 / 容量 / 單項貨況明細</th>
+              <th>應收總金額</th>
+              <th>四關閉環進度燈 (貨況➔出車➔簽收➔價格檢查)</th>
+              <th>簽名單 & 現場貨照</th>
+              <th>快速操作</th>
+            </tr>
+          </thead>
+          <tbody id="orderTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁 2：工程報價單（同步最新分廠牌調色＋85單位快選，強制老闆king核定鎖，進價絕不給客人看） -->
+  <div id="panel-quotes" style="display:none;">
+    <div class="box-panel">
+      <div style="font-size:19px; font-weight:bold; margin-bottom:10px;">📝 新增工程 / 大單報價單（未經「👑 老闆king」核定前鎖定列印，成交 1 秒轉正式訂單！）</div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label>1. 報價客戶名稱 *</label>
+          <input type="text" id="qtCust" list="custDataList" class="req-yellow" placeholder="打兩字可選老客戶...">
+        </div>
+        <div class="form-item">
+          <label>2. 工程 / 工地案名 *</label>
+          <input type="text" id="qtSite" class="req-yellow" placeholder="例：板橋新巨蛋公共梯間案">
+        </div>
+        <div class="form-item">
+          <label>3. 報價有效期 / 聯絡人</label>
+          <input type="text" id="qtValid" placeholder="例：報價日起15日內有效 / 林主任">
+        </div>
+        <div class="form-item">
+          <label>4. 製表人員 *</label>
+          <select id="qtMaker" class="req-yellow">
+            <option value="門市後勤">👩‍💻 門市後勤</option>
+            <option value="老闆king">👑 老闆king</option>
+            <option value="配送單位">🚚 配送單位</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px; overflow-x:auto;">
+        <table class="sub-tbl">
+          <thead>
+            <tr>
+              <th style="width:20%;">品名 (支援凌越快選) *</th>
+              <th style="width:10%;">容量/規格</th>
+              <th style="width:28%;">🎨 調色廠牌 / 色號 / 活備註</th>
+              <th style="width:9%;">數量 *</th>
+              <th style="width:11%;">報價單價 *</th>
+              <th style="width:17%; background:#7f1d1d;">🔒 內部機密 (僅老闆king可查)</th>
+              <th style="width:5%;">刪</th>
+            </tr>
+          </thead>
+          <tbody id="quoteItemRows"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-gray" onclick="addQuoteSubRow()">➕ 新增報價品項</button>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <label style="margin:0; font-size:17px;"><input type="checkbox" id="qtAddTax" checked onchange="recalcQuoteTotal()"> 外加 5% 營業稅</label>
+          <div style="font-size:21px; font-weight:bold; color:#1e40af;">💰 報價含稅總計：<span id="qtGrandTotal">$0</span></div>
+          <button type="button" class="btn btn-blue" onclick="createNewQuote()">💾 儲存報價單 (送交老闆king核定)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box-panel">
+      <div style="font-size:19px; font-weight:bold; margin-bottom:8px;">📋 報價單審核與轉單追蹤表（需「👑 老闆king」按核准後才解鎖正式列印！）</div>
+      <div style="overflow-x:auto;">
+        <table class="ord-tbl">
+          <thead>
+            <tr>
+              <th>報價單號 / 日期</th>
+              <th>客戶 & 工程案名</th>
+              <th>報價明細摘要</th>
+              <th>含稅總金額</th>
+              <th>🔒 老闆king核定狀態</th>
+              <th>核定 / 列印 / 1秒轉正式訂單</th>
+            </tr>
+          </thead>
+          <tbody id="quoteTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<!-- ==================== 第 5 張卡片（共 12 張）：分頁3調色登記表、分頁4每日閉環庫與兩大簽收核價視窗 ==================== -->
+  <div id="panel-tints" style="display:none;">
+    <div class="box-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:19px; font-weight:bold;">🎨 客製調色專屬歷史登記表（建單有選調色自動永久存檔，老客戶追加一秒查色號！）</div>
+        <input type="text" id="searchTintInp" style="width:260px;" placeholder="🔍 搜尋客戶/廠牌/千色號/備註..." oninput="renderTintHistory()">
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ord-tbl">
+          <thead>
+            <tr>
+              <th>調色編號 & 日期</th>
+              <th>客戶名稱 & 工地案名</th>
+              <th>調色廠牌</th>
+              <th>色號 / 色名</th>
+              <th>調色活備註 (比例/光澤/色板)</th>
+              <th>油漆品名與數量</th>
+              <th>建單人</th>
+            </tr>
+          </thead>
+          <tbody id="tintTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-closed" style="display:none;">
+    <div class="box-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:19px; font-weight:bold;">✅ 每日已閉環簽收庫（已完成「簽收拍照 ＋ 指定人員價格檢查完畢」）</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="margin:0;">篩選日期：</label>
+          <input type="date" id="closedDateFilter" style="width:170px;" onchange="renderClosedOrders()">
+          <button type="button" class="btn-gray" onclick="document.getElementById('closedDateFilter').value=''; renderClosedOrders();">顯示全部日期</button>
+          <button type="button" class="btn btn-green" onclick="exportClosedCsv()">📥 匯出歷史封存 CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ord-tbl">
+          <thead>
+            <tr>
+              <th>日期 / 單號</th>
+              <th>客戶 & 工地案名</th>
+              <th>品名明細</th>
+              <th>應收總金額</th>
+              <th>簽名單 & 現場貨照</th>
+              <th>價格檢查把關人 (閉環憑證)</th>
+            </tr>
+          </thead>
+          <tbody id="closedTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<div id="signModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:14px; overflow-y:auto;">
+  <div style="background:#fff; max-width:520px; width:100%; border-radius:12px; padding:18px; border:3px solid #2563eb;">
+    <h3 style="margin:0 0 10px 0; font-size:20px; color:#1e40af;">📷 第 3 關：工地送達簽收上傳（簽名單 / 現場貨照）</h3>
+    <input type="hidden" id="signOrderId">
+    <div class="form-item" style="margin-bottom:10px;">
+      <label>1. 送貨交貨人員 *</label>
+      <select id="signDriverInp" class="req-yellow">
+        <option value="配送單位">🚚 配送單位</option>
+        <option value="老闆king">👑 老闆king</option>
+        <option value="門市後勤">👩‍💻 門市後勤</option>
+      </select>
+    </div>
+    <div class="form-item" style="margin-bottom:10px;">
+      <label>2. 現場代收款項（絕不存任何銀行匯款帳號）</label>
+      <div style="display:flex; gap:8px;">
+        <select id="signPayType" style="width:160px;">
+          <option value="無代收">無代收 (月結)</option>
+          <option value="💰 代收現金">💰 代收現金</option>
+          <option value="🎫 代收支票">🎫 代收支票</option>
+        </select>
+        <input type="number" id="signPayAmt" placeholder="代收金額 (無則免填)">
+      </div>
+    </div>
+    <div class="form-item" style="margin-bottom:10px;">
+      <label>3. 簽收單照片（有簽名或事務機掃描檔）*</label>
+      <input type="file" id="signFileInp" accept="image/*" capture="environment" onchange="previewCompressedSign(this, 'signPreviewBox', 'signData')">
+      <div id="signPreviewBox" style="margin-top:6px; text-align:center;"></div>
+    </div>
+    <div class="form-item" style="margin-bottom:12px;">
+      <label>4. 工地現場卸貨照片（選填，工地無人代簽時必拍！）</label>
+      <input type="file" id="siteFileInp" accept="image/*" capture="environment" onchange="previewCompressedSign(this, 'sitePreviewBox', 'siteData')">
+      <div id="sitePreviewBox" style="margin-top:6px; text-align:center;"></div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-blue" style="flex:1;" onclick="confirmFinishSign()">✅ 上傳簽收照片 (進入第4關價格檢查)</button>
+      <button type="button" class="btn btn-gray" onclick="closeModal('signModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="priceCheckModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#fff; max-width:480px; width:100%; border-radius:12px; padding:18px; border:3px solid #16a34a;">
+    <h3 style="margin:0 0 10px 0; font-size:20px; color:#15803d;">💰 第 4 關：最終價格與金額檢查完畢（閉環鎖）</h3>
+    <input type="hidden" id="pcOrderId">
+    <div id="pcSummaryBox" style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:10px; margin-bottom:12px; font-weight:bold;"></div>
+    <div class="form-item" style="margin-bottom:12px;">
+      <label>確認最終應收總金額（若有折讓微調可直接修正）*</label>
+      <input type="number" id="pcFinalTotalInp" class="req-yellow">
+    </div>
+    <div class="form-item" style="margin-bottom:14px;">
+      <label>由「誰」完成價格檢查完畢（必填把關人）*</label>
+      <select id="pcCheckerInp" class="req-yellow">
+        <option value="門市後勤">👩‍💻 門市後勤</option>
+        <option value="老闆king">👑 老闆king</option>
+        <option value="配送單位">🚚 配送單位</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-green" style="flex:1;" onclick="confirmPriceCheckDone()">🏆 確認價格檢查完畢・正式閉環</button>
+      <button type="button" class="btn btn-gray" onclick="closeModal('priceCheckModal')">取消</button>
+    </div>
+  </div>
+</div>
+<!-- ==================== 第 6 張卡片（共 12 張）：小腦袋啟動、凌越快選資料庫與JSON雙向還原 ==================== -->
+<script>
+var ORDERS_KEY = "mingyi_orders_v3";
+var QUOTES_KEY = "mingyi_quotes_v3";
+var TINTS_KEY = "mingyi_tints_v3";
+var BOSS_NOTES_KEY = "mingyi_boss_notes_v3";
+var LY_DICT_KEY = "mingyi_ly_dict_v3";
+
+var currentOrderFilter = "all";
+var pendingSignImg = "";
+var pendingSiteImg = "";
+var pendingAiImgBase64 = "";
+
+var orderList = JSON.parse(localStorage.getItem(ORDERS_KEY) || "null") || new Array();
+var quoteList = JSON.parse(localStorage.getItem(QUOTES_KEY) || "null") || new Array();
+var tintHistoryList = JSON.parse(localStorage.getItem(TINTS_KEY) || "null") || new Array();
+var bossNotes = JSON.parse(localStorage.getItem(BOSS_NOTES_KEY) || "null") || new Array();
+var lyDict = JSON.parse(localStorage.getItem(LY_DICT_KEY) || "null") || { custs: new Array(), items: {} };
+
+function saveAllStores() {
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orderList));
+  localStorage.setItem(QUOTES_KEY, JSON.stringify(quoteList));
+  localStorage.setItem(TINTS_KEY, JSON.stringify(tintHistoryList));
+  localStorage.setItem(BOSS_NOTES_KEY, JSON.stringify(bossNotes));
+  localStorage.setItem(LY_DICT_KEY, JSON.stringify(lyDict));
+}
+
+function fmtMoney(n) { return '$' + Math.round(n || 0).toLocaleString('en-US'); }
+function toggleBox(id) { var el = document.getElementById(id); el.style.display = (el.style.display === 'none') ? 'block' : 'none'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function switchMainTab(tabName) {
+  var tabs = new Array('orders', 'quotes', 'tints', 'closed');
+  for (var i = 0; i < tabs.length; i++) {
+    document.getElementById('panel-' + tabs[i]).style.display = (tabs[i] === tabName) ? 'block' : 'none';
+    document.getElementById('tabBtn-' + tabs[i]).classList.toggle('active', tabs[i] === tabName);
+  }
+  if (tabName === 'orders') renderOrders();
+  if (tabName === 'quotes') renderQuotes();
+  if (tabName === 'tints') renderTintHistory();
+  if (tabName === 'closed') renderClosedOrders();
+}
+
+function refreshLyDatalists() {
+  var cList = document.getElementById('custDataList');
+  var iList = document.getElementById('itemDataList');
+  cList.innerHTML = (lyDict.custs || new Array()).map(function(c){ return '<option value="' + c + '">'; }).join('');
+  var itemNames = Object.keys(lyDict.items || {});
+  iList.innerHTML = itemNames.map(function(nm){ return '<option value="' + nm + '">'; }).join('');
+  document.getElementById('lyDictCountMsg').textContent = '目前本機已載入：' + (lyDict.custs || new Array()).length + ' 位客戶 / ' + itemNames.length + ' 項油漆';
+}
+
+function importLyDict() {
+  var raw = document.getElementById('lyDictInput').value.trim();
+  if (!raw) { alert('請先貼上凌越抓出的客戶與品名資料喔！'); return; }
+  var lines = raw.split(/\r?\n/);
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (line.indexOf('CUST:') === 0) {
+      var c = line.substring(5).trim();
+      if (c && lyDict.custs.indexOf(c) === -1) lyDict.custs.push(c);
+    } else if (line.indexOf('ITEM:') === 0) {
+      var parts = line.substring(5).split('|');
+      var nm = (parts[0] || '').trim();
+      if (nm) lyDict.items[nm] = { price: Math.round(parseFloat(parts[1]) || 0), cost: Math.round(parseFloat(parts[2]) || 0) };
+    }
+  }
+  saveAllStores(); refreshLyDatalists();
+  alert('✅ 已成功匯入凌越快選資料庫！（嚴格保護資安，絕不含任何匯款帳號）');
+}
+
+function importFullJsonBackup(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var pkg = JSON.parse(e.target.result);
+      if (pkg.orders) orderList = pkg.orders;
+      if (pkg.quotes) quoteList = pkg.quotes;
+      if (pkg.tints) tintHistoryList = pkg.tints;
+      if (pkg.lyDict) lyDict = pkg.lyDict;
+      saveAllStores(); refreshLyDatalists(); renderOrders(); renderQuotes(); renderTintHistory(); renderClosedOrders();
+      alert('✅ 已從 JSON 冷資料備份檔成功還原全部資料！');
+    } catch (err) { alert('❌ JSON 備份檔格式錯誤，請確認檔案是否正確喔！'); }
+  };
+  reader.readAsText(inp.files[0]);
+}
+</script>
+<!-- ==================== 第 7 張卡片（共 12 張）：老闆king語音廣播與多品項訂單明細引擎 ==================== -->
+<script>
+function startVoiceInput(targetId) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('此瀏覽器不支援直接語音辨識，建議使用 Chrome / Edge 或手機鍵盤麥克風輸入喔！'); return; }
+  var rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = false;
+  rec.onresult = function(e) { var inp = document.getElementById(targetId); inp.value = (inp.value ? inp.value + ' ' : '') + e.results.item(0).item(0).transcript; };
+  rec.start();
+}
+
+function addBossQuickNote() {
+  var type = document.getElementById('bossQuickType').value;
+  var txt = document.getElementById('bossQuickText').value.trim();
+  if (!txt) { alert('請先輸入內容或按語音講話喔！'); return; }
+  var now = new Date();
+  var ts = ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  bossNotes.unshift({ id: 'BN-' + Date.now(), type: type, text: txt, time: ts });
+  document.getElementById('bossQuickText').value = '';
+  saveAllStores(); renderBossNotes();
+}
+
+function removeBossNote(id) {
+  bossNotes = bossNotes.filter(function(n){ return n.id !== id; });
+  saveAllStores(); renderBossNotes();
+}
+
+function renderBossNotes() {
+  var box = document.getElementById('bossBroadcastList');
+  if (!bossNotes.length) { box.innerHTML = '<div style="font-size:14px; color:#78350f;">目前無待處理老闆king快手交辦事項。</div>'; return; }
+  box.innerHTML = bossNotes.map(function(n){
+    return '<div style="display:flex; justify-content:space-between; align-items:center; background:#fef3c7; border:2px solid #d97706; border-radius:8px; padding:7px 12px; margin-top:6px; gap:8px;">' +
+      '<div style="font-size:17px; font-weight:bold; color:#000;">🔔 [' + n.time + '] <span style="color:#b45309;">' + n.type + '</span>：' + n.text + '</div>' +
+      '<button type="button" class="btn btn-green" style="padding:5px 10px; font-size:14px;" onclick="removeBossNote(\'' + n.id + '\')">✅ 已收到處理</button></div>';
+  }).join('');
+}
+
+function addOrderSubRow(prefill) {
+  var tbody = document.getElementById('orderItemRows');
+  if (!tbody) return;
+  var tr = document.createElement('tr');
+  var p = prefill || {};
+  var capVal = p.cap || '5G';
+  tr.innerHTML =
+    '<td><input type="text" class="oi-name" list="itemDataList" value="' + (p.name || '') + '" placeholder="打兩字快選品名..." oninput="onOrderItemPick(this)"></td>' +
+    '<td><input type="text" class="oi-cap" list="unitDataList" value="' + capVal + '" placeholder="點選或打字(85單位)"></td>' +
+    '<td><div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+      '<select class="oi-tbrand" style="width:34%; font-size:14px;"><option value="">無調色</option><option value="得利(千色號)">得利(千色號)</option><option value="青葉">青葉</option><option value="虹牌">虹牌</option><option value="噴漆">噴漆</option><option value="其他">其他</option></select>' +
+      '<input type="text" class="oi-tcode" style="width:30%; font-size:14px;" value="' + (p.tcode || '') + '" placeholder="色號/色名">' +
+      '<input type="text" class="oi-tnote" style="width:32%; font-size:14px;" value="' + (p.tnote || '') + '" placeholder="活備註">' +
+    '</div></td>' +
+    '<td><select class="oi-stock" style="font-size:14px; background:#fef08a;"><option value="有現貨">✅有現貨</option><option value="缺貨待叫">🚨缺貨待叫</option><option value="已叫貨">⏳已叫貨</option></select></td>' +
+    '<td><input type="number" class="oi-qty" value="' + (p.qty || 1) + '" min="1" oninput="recalcOrderSubTotal()"></td>' +
+    '<td><input type="number" class="oi-price" value="' + (p.price || 0) + '" oninput="recalcOrderSubTotal()"></td>' +
+    '<td class="oi-sub" style="font-weight:bold;">$0</td>' +
+    '<td><button type="button" class="btn-gray" onclick="this.closest(\'tr\').remove(); recalcOrderSubTotal();">✖</button></td>';
+  tbody.appendChild(tr);
+  if (p.tbrand) tr.querySelector('.oi-tbrand').value = p.tbrand;
+  if (p.stock) tr.querySelector('.oi-stock').value = p.stock;
+  recalcOrderSubTotal();
+}
+
+function onOrderItemPick(inp) {
+  var nm = inp.value.trim();
+  if (lyDict.items && lyDict.items[nm]) {
+    var tr = inp.closest('tr');
+    var pInp = tr.querySelector('.oi-price');
+    if (!parseFloat(pInp.value)) pInp.value = lyDict.items[nm].price || 0;
+    recalcOrderSubTotal();
+  }
+}
+
+function recalcOrderSubTotal() {
+  var rows = document.querySelectorAll('#orderItemRows tr');
+  var sum = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var qty = parseFloat(rows.item(i).querySelector('.oi-qty').value) || 0;
+    var price = parseFloat(rows.item(i).querySelector('.oi-price').value) || 0;
+    var sub = Math.round(qty * price);
+    rows.item(i).querySelector('.oi-sub').textContent = fmtMoney(sub);
+    sum += sub;
+  }
+  if (document.getElementById('ordAddTax').checked) sum = Math.round(sum * 1.05);
+  document.getElementById('ordGrandTotal').textContent = fmtMoney(sum);
+}
+</script>
+<!-- ==================== 第 8 張卡片（共 12 張）：AI讀單小助理(支援LINE文字與截圖辨識) ==================== -->
+<script>
+function setGeminiKey() {
+  var cur = localStorage.getItem('mingyi_gemini_key') || '';
+  var k = prompt('請貼上您的免費 Google Gemini API Key（只會安全儲存在這台電腦瀏覽器本機，絕不公開）：', cur);
+  if (k !== null) {
+    localStorage.setItem('mingyi_gemini_key', k.trim());
+    alert(k.trim() ? '✅ 已將免費識圖金鑰安全儲存在本機！' : '已清除本機金鑰。');
+  }
+}
+
+document.addEventListener('paste', function(e) {
+  var box = document.getElementById('aiReaderBox');
+  if (!box || box.style.display === 'none') return;
+  var items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  for (var i = 0; i < items.length; i++) {
+    if (items.item(i).type.indexOf('image') !== -1) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        pendingAiImgBase64 = ev.target.result;
+        document.getElementById('aiImgPreview').innerHTML = '<img src="' + pendingAiImgBase64 + '" style="max-height:120px; border:2px solid #2563eb; border-radius:6px;"> <span style="color:#16a34a; font-weight:bold;">✅ 已貼上訂單截圖！</span>';
+      };
+      reader.readAsDataURL(items.item(i).getAsFile());
+    }
+  }
+});
+
+function clearAiBox() {
+  document.getElementById('aiRawInput').value = '';
+  document.getElementById('aiImgPreview').innerHTML = '';
+  document.getElementById('aiStatusMsg').textContent = '';
+  pendingAiImgBase64 = '';
+}
+
+async function runAiParseOrder() {
+  var txt = document.getElementById('aiRawInput').value.trim();
+  var apiKey = localStorage.getItem('mingyi_gemini_key') || '';
+  var statusEl = document.getElementById('aiStatusMsg');
+  if (!txt && !pendingAiImgBase64) { alert('請先貼上 LINE 文字，或按 Ctrl+V 貼上圖片截圖喔！'); return; }
+  if (pendingAiImgBase64) {
+    if (!apiKey) { alert('要辨識圖片截圖，請先點右上角「🔑 設定免費 Gemini 識圖金鑰」貼入您的 Key 喔！'); return; }
+    statusEl.textContent = '⏳ AI 正在辨識多品項訂單圖片中...';
+    try {
+      var splitComma = pendingAiImgBase64.split(',');
+      var base64Data = splitComma.item ? splitComma.item(1) : splitComma[1];
+      var mimePart = pendingAiImgBase64.split(';')[0].split(':')[1] || 'image/png';
+      var promptText = '你是油漆行接單助理。請辨識這張訂單圖片，只回傳純JSON格式(不要Markdown標記)：{"cust":"客戶名","site":"工地名","items":[{"name":"品名","cap":"5G或1G或桶","tbrand":"得利(千色號)或青葉或虹牌或噴漆或空字串","tcode":"色號","qty":1}]}';
+      var res = await fetch('https://googleapis.com' + encodeURIComponent(apiKey), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: new Array({ parts: new Array({ text: promptText }, { inline_data: { mime_type: mimePart, data: base64Data } }) }) })
+      });
+      var data = await res.json();
+      var reply = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+      var obj = JSON.parse(reply);
+      if (obj.cust) document.getElementById('ordCust').value = obj.cust;
+      if (obj.site) document.getElementById('ordSiteName').value = obj.site;
+      if (obj.items && obj.items.length) {
+        document.getElementById('orderItemRows').innerHTML = '';
+        for (var j = 0; j < obj.items.length; j++) addOrderSubRow(obj.items[j]);
+      }
+      statusEl.textContent = '✅ 圖片多品項已自動填入下方明細表！';
+    } catch (e) { statusEl.textContent = '❌ 圖片辨識失敗，請確認金鑰或改用文字貼上。'; }
+    return;
+  }
+  var lines = txt.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  document.getElementById('ordCust').value = lines[0] || 'LINE客戶';
+  document.getElementById('orderItemRows').innerHTML = '';
+  for (var k = (lines.length > 1 ? 1 : 0); k < lines.length; k++) addOrderSubRow({ name: lines[k], qty: 1 });
+  statusEl.textContent = '✅ LINE 文字已自動拆解填入下方明細表！';
+}
+</script>
+<!-- ==================== 第 9 張卡片（共 12 張）：逐項切換貨況與一鍵建單(同步寫入調色登記表) ==================== -->
+<script>
+function cycleItemStock(ordId, itemIdx) {
+  for (var i = 0; i < orderList.length; i++) {
+    var curOrd = orderList.slice(i, i + 1).pop();
+    if (curOrd && curOrd.id === ordId) {
+      var it = curOrd.items.slice(itemIdx, itemIdx + 1).pop();
+      if (!it) return;
+      it.stock = (it.stock === '缺貨待叫') ? '已叫貨' : (it.stock === '已叫貨') ? '有現貨' : '缺貨待叫';
+      var hasUncalled = curOrd.items.some(function(x){ return x.stock === '缺貨待叫'; });
+      var hasCalled = curOrd.items.some(function(x){ return x.stock === '已叫貨'; });
+      if (curOrd.status !== 'shipping' && curOrd.status !== 'signed' && curOrd.status !== 'closed') {
+        curOrd.status = hasUncalled ? 'uncalled' : (hasCalled ? 'called' : 'ready');
+      }
+      break;
+    }
+  }
+  saveAllStores(); renderOrders();
+}
+
+function createNewOrder() {
+  var purpose = document.getElementById('ordPurpose').value;
+  var cust = document.getElementById('ordCust').value.trim();
+  var siteName = document.getElementById('ordSiteName').value.trim();
+  var shipType = document.getElementById('ordShipType').value;
+  var deadline = document.getElementById('ordDeadline').value.trim();
+  var creator = document.getElementById('ordCreator').value;
+  var lyInput = document.getElementById('ordLyNo');
+  var customLyNo = lyInput ? lyInput.value.trim() : '';
+  var note = document.getElementById('ordNote').value.trim();
+  if (!cust) { alert('請填寫「2A. 客戶名稱」喔！'); return; }
+
+  var trs = document.querySelectorAll('#orderItemRows tr');
+  var subItems = new Array(), subTotal = 0, tintTags = new Array();
+  var now = new Date();
+  var y = now.getFullYear() - 1911, m = ('0'+(now.getMonth()+1)).slice(-2), d = ('0'+now.getDate()).slice(-2);
+  var dateIso = now.getFullYear() + '-' + m + '-' + d;
+  var timeStr = m + '/' + d + ' ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+  var seq = ('00' + (orderList.length + 1)).slice(-2);
+  var ordId = customLyNo ? customLyNo : ('ORD-' + y + m + d + '-' + seq);
+
+  for (var i = 0; i < trs.length; i++) {
+    var row = trs.item(i);
+    var nm = row.querySelector('.oi-name').value.trim();
+    if (!nm) continue;
+    var cap = row.querySelector('.oi-cap').value;
+    var tbrand = row.querySelector('.oi-tbrand').value;
+    var tcode = row.querySelector('.oi-tcode').value.trim();
+    var tnote = row.querySelector('.oi-tnote').value.trim();
+    var stockEl = row.querySelector('.oi-stock');
+    var stock = stockEl ? stockEl.value : '有現貨';
+    var qty = parseFloat(row.querySelector('.oi-qty').value) || 1;
+    var price = parseFloat(row.querySelector('.oi-price').value) || 0;
+    var sub = Math.round(qty * price);
+    subTotal += sub;
+    subItems.push({ name: nm, cap: cap, tbrand: tbrand, tcode: tcode, tnote: tnote, stock: stock, qty: qty, price: price, sub: sub });
+
+    if (tbrand) {
+      var tNo = '調色#' + ('00' + (tintHistoryList.length + 1)).slice(-2);
+      tintTags.push(tNo + ' ' + tbrand + (tcode ? '(' + tcode + ')' : ''));
+      tintHistoryList.unshift({
+        tintNo: tNo, dateStr: dateIso + ' ' + timeStr.split(' ').pop(), cust: cust, siteName: siteName,
+        brand: tbrand, code: tcode || '依色板', note: tnote, itemDesc: nm + ' (' + cap + ') x ' + qty, maker: creator
+      });
+    }
+  }
+  if (!subItems.length) { alert('請至少填寫一項油漆品名喔！'); return; }
+  var addTax = document.getElementById('ordAddTax').checked;
+  var grandTotal = addTax ? Math.round(subTotal * 1.05) : subTotal;
+
+  var hasUncalled = subItems.some(function(x){ return x.stock === '缺貨待叫'; }) || (purpose === '客訂待叫貨');
+  var hasCalled = subItems.some(function(x){ return x.stock === '已叫貨'; });
+  var initStatus = hasUncalled ? 'uncalled' : (hasCalled ? 'called' : 'ready');
+
+  orderList.unshift({
+    id: ordId, dateIso: dateIso, timeStr: timeStr, purpose: purpose, cust: cust, siteName: siteName,
+    shipType: shipType, deadline: deadline || '一般排程', creator: creator, note: note,
+    items: subItems, addTax: addTax, totalAmt: grandTotal, tintSummary: tintTags.join('、'),
+    status: initStatus, pauseNote: '', driver: '', payType: '無代收', payAmt: 0, signImg: '', siteImg: '', priceCheckedBy: ''
+  });
+
+  document.getElementById('ordCust').value = '';
+  document.getElementById('ordSiteName').value = '';
+  document.getElementById('ordDeadline').value = '';
+  if (lyInput) lyInput.value = '';
+  document.getElementById('ordNote').value = '';
+  document.getElementById('orderItemRows').innerHTML = '';
+  addOrderSubRow();
+  saveAllStores(); renderOrders();
+  alert('✅ 已建單成功！' + (tintTags.length ? '\n🎨 已同步寫入【3. 客製調色專屬登記表】：' + tintTags.join('、') : ''));
+}
+</script>
+<!-- ==================== 第 10 張卡片（共 12 張）：全店任務總看板渲染引擎(含逐項貨況切換與四關閉環燈) ==================== -->
+<script>
+function setOrderFilter(f) { currentOrderFilter = f; renderOrders(); }
+
+function buildFourLightHtml(o) {
+  var items = o.items || new Array();
+  var uncalledCnt = items.filter(function(x){ return x.stock === '缺貨待叫'; }).length;
+  var calledCnt = items.filter(function(x){ return x.stock === '已叫貨'; }).length;
+  var l1 = (uncalledCnt > 0 || o.status === 'uncalled') ? '<span class="badge st-red">① 貨況：🚨缺' + (uncalledCnt || 1) + '項待叫</span>' :
+           (calledCnt > 0 || o.status === 'called') ? '<span class="badge st-yellow">① 貨況：⏳' + (calledCnt || 1) + '項待到</span>' :
+           '<span class="badge st-green">① 貨況：✅全數有貨</span>';
+  var l2 = (o.status === 'shipping') ? '<span class="badge st-blue">② 出車：🚚運送中</span>' :
+           (o.status === 'signed' || o.status === 'closed') ? '<span class="badge st-green">② 出車：✅已送達</span>' :
+           '<span class="badge st-gray">② 出車：⏸待出車</span>';
+  var l3 = (o.status === 'signed' || o.status === 'closed') ? '<span class="badge st-green">③ 簽收：📷已上傳</span>' :
+           '<span class="badge st-red">③ 簽收：❌未簽收</span>';
+  var l4 = (o.status === 'closed') ? '<span class="badge st-green">④ 價格：✅' + o.priceCheckedBy + '已核</span>' :
+           '<span class="badge st-yellow">④ 價格：⏳待價格檢查</span>';
+  return '<div style="display:flex; flex-direction:column; gap:3px; align-items:center;">' + l1 + l2 + l3 + l4 + '</div>';
+}
+
+function renderOrders() {
+  var q = (document.getElementById('searchOrderInp').value || '').trim().toLowerCase();
+  var cUncalled = 0, cKeep = 0, cShipOrCheck = 0, cActive = 0;
+  for (var i = 0; i < orderList.length; i++) {
+    var x = orderList.slice(i, i + 1).pop();
+    if (x && x.status !== 'closed') {
+      cActive++;
+      var itemUncalled = (x.items || new Array()).some(function(it){ return it.stock === '缺貨待叫'; });
+      if (x.status === 'uncalled' || itemUncalled) cUncalled++;
+      if (x.purpose === '客訂保留') cKeep++;
+      if (x.status === 'shipping' || x.status === 'signed') cShipOrCheck++;
+    }
+  }
+  document.getElementById('kpiUncalled').textContent = cUncalled + ' 筆';
+  document.getElementById('kpiKeep').textContent = cKeep + ' 筆';
+  document.getElementById('kpiShipping').textContent = cShipOrCheck + ' 筆';
+  document.getElementById('kpiAllActive').textContent = cActive + ' 筆';
+
+  var filtered = orderList.filter(function(o) {
+    if (o.status === 'closed') return false;
+    var itemUncalled = (o.items || new Array()).some(function(it){ return it.stock === '缺貨待叫'; });
+    if (currentOrderFilter === 'uncalled' && o.status !== 'uncalled' && !itemUncalled) return false;
+    if (currentOrderFilter === 'keep' && o.purpose !== '客訂保留') return false;
+    if (currentOrderFilter === 'shipping' && o.status !== 'shipping' && o.status !== 'signed') return false;
+    var itemTxt = (o.items || new Array()).map(function(it){ return it.name + it.tbrand + it.tcode; }).join(' ');
+    if (q && (o.cust + o.siteName + itemTxt + o.id).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+
+  filtered.sort(function(a, b) {
+    var sA = (a.status === 'uncalled' ? 100 : 0) + (a.shipType.indexOf('急單') !== -1 ? 50 : 0);
+    var sB = (b.status === 'uncalled' ? 100 : 0) + (b.shipType.indexOf('急單') !== -1 ? 50 : 0);
+    return sB - sA;
+  });
+
+  document.getElementById('ordCount').textContent = filtered.length;
+  var tbody = document.getElementById('orderTblBody');
+  tbody.innerHTML = '';
+  for (var k = 0; k < filtered.length; k++) {
+    var o = filtered.slice(k, k + 1).pop();
+    if (!o) continue;
+    var tr = document.createElement('tr');
+    var hasUnc = (o.items || new Array()).some(function(it){ return it.stock === '缺貨待叫'; });
+    if (o.status === 'uncalled' || hasUnc) tr.style.backgroundColor = '#ffe4e6';
+    else if (o.status === 'signed') tr.style.backgroundColor = '#fef9c3';
+    else if (o.shipType.indexOf('急單') !== -1) tr.style.backgroundColor = '#fffbeb';
+
+    var tagHtml = (o.purpose === '補庫存上架') ? '<span class="tag-shelf">🟢 補庫存上架</span>' : '<span class="tag-keep">🟣 客訂保留勿上架</span>';
+    if (o.tintSummary) tagHtml += '<div style="margin-top:4px;"><span class="tag-tint">🎨 ' + o.tintSummary + '</span></div>';
+
+    var itemsHtml = (o.items || new Array()).map(function(it, idx){
+      var st = it.stock || '有現貨';
+      var stBg = (st === '缺貨待叫') ? '#fca5a5' : (st === '已叫貨') ? '#fde047' : '#86efac';
+      var stIcon = (st === '缺貨待叫') ? '🚨缺貨待叫' : (st === '已叫貨') ? '⏳已叫貨' : '✅有現貨';
+      return '<div style="margin-bottom:4px;">• ' + it.name + ' (' + it.cap + ') x <b>' + it.qty + '</b>' +
+        (it.tbrand ? ' <span style="color:#be185d;">[' + it.tbrand + ' ' + it.tcode + ' ' + it.tnote + ']</span>' : '') +
+        ' <button type="button" title="點擊切換單項貨況" style="background:' + stBg + '; border:1px solid #000; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer; padding:1px 5px;" onclick="cycleItemStock(\'' + o.id + '\',' + idx + ')">' + stIcon + '</button></div>';
+    }).join('');
+
+    var imgHtml = '';
+    if (o.signImg) imgHtml += '<img src="' + o.signImg + '" class="thumb-img" title="點擊放大簽收單" onclick="window.open(this.src)"> ';
+    if (o.siteImg) imgHtml += '<img src="' + o.siteImg + '" class="thumb-img" style="border-color:#2563eb;" title="點擊放大現場貨照" onclick="window.open(this.src)">';
+    if (!imgHtml) imgHtml = '<span style="color:#64748b; font-size:13px;">尚未上傳</span>';
+
+    var actHtml = '<div style="display:flex; flex-direction:column; gap:4px;">';
+    if (o.status === 'ready' || o.status === 'paused' || o.status === 'called' || o.status === 'uncalled') {
+      actHtml += '<button type="button" class="btn btn-blue" style="padding:5px 8px; font-size:14px;" onclick="advanceOrderSt(\'' + o.id + '\', \'shipping\')">🚚 出車運送中</button>';
+    }
+    if (o.status !== 'signed') actHtml += '<button type="button" class="btn btn-blue" style="padding:5px 8px; font-size:14px;" onclick="openSignModal(\'' + o.id + '\')">📷 上傳簽收單</button>';
+    if (o.status === 'signed') actHtml += '<button type="button" class="btn btn-green" style="padding:6px 8px; font-size:14px;" onclick="openPriceCheckModal(\'' + o.id + '\')">💰 價格檢查完畢(閉環)</button>';
+    if (o.tintSummary) actHtml += '<button type="button" class="btn-gray" onclick="printTintLabel(\'' + o.id + '\')">🖨️ 印調色貼紙</button>';
+    actHtml += '<button type="button" class="btn-gray" style="color:#dc2626;" onclick="if(confirm(\'確定要刪除單號 ' + o.id + ' 嗎？\')){ orderList=orderList.filter(function(x){return x.id!==\'' + o.id + '\';}); saveAllStores(); renderOrders(); }">🗑️ 刪除</button>';
+    actHtml += '</div>';
+
+    tr.innerHTML =
+      '<td><b>' + o.id + '</b><div style="font-size:13px; color:#475569;">' + o.timeStr + ' (' + o.creator + ')</div></td>' +
+      '<td>' + tagHtml + '</td>' +
+      '<td><b style="font-size:18px;">' + o.cust + '</b>' + (o.siteName ? '<div style="font-size:14px; color:#0369a1; font-weight:bold;">🏗️ ' + o.siteName + '</div>' : '') + '<div style="font-size:13px; color:#dc2626; font-weight:bold;">' + o.shipType + '｜' + o.deadline + '</div></td>' +
+      '<td style="text-align:left;">' + itemsHtml + '</td>' +
+      '<td style="font-size:18px; font-weight:bold; color:#b91c1c;">' + fmtMoney(o.totalAmt) + '</td>' +
+      '<td>' + buildFourLightHtml(o) + '</td>' +
+      '<td>' + imgHtml + '</td>' +
+      '<td>' + actHtml + '</td>';
+    tbody.appendChild(tr);
+  }
+}
+</script>
+<!-- ==================== 第 11 張卡片（共 12 張）：雙圖簽收、第4關價格檢查閉環與最新升級版報價單明細 ==================== -->
+<script>
+function advanceOrderSt(id, nextSt) {
+  for (var i = 0; i < orderList.length; i++) {
+    var o = orderList.slice(i, i + 1).pop();
+    if (o && o.id === id) { o.status = nextSt; break; }
+  }
+  saveAllStores(); renderOrders();
+}
+
+function openSignModal(id) {
+  document.getElementById('signOrderId').value = id;
+  document.getElementById('signPayType').value = '無代收';
+  document.getElementById('signPayAmt').value = '';
+  document.getElementById('signFileInp').value = '';
+  document.getElementById('siteFileInp').value = '';
+  document.getElementById('signPreviewBox').innerHTML = '';
+  document.getElementById('sitePreviewBox').innerHTML = '';
+  pendingSignImg = ''; pendingSiteImg = '';
+  document.getElementById('signModal').style.display = 'flex';
+}
+
+function previewCompressedSign(inp, previewId, targetType) {
+  if (!inp.files || !inp.files.item(0)) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      var scale = (img.width > 900) ? (900 / img.width) : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      var compressed = canvas.toDataURL('image/jpeg', 0.65);
+      if (targetType === 'signData') pendingSignImg = compressed; else pendingSiteImg = compressed;
+      document.getElementById(previewId).innerHTML = '<img src="' + compressed + '" style="max-height:100px; border:2px solid #16a34a; border-radius:6px;"> <div style="font-size:13px; color:#16a34a; font-weight:bold;">✅ 已壓縮省空間</div>';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(inp.files.item(0));
+}
+
+function confirmFinishSign() {
+  var id = document.getElementById('signOrderId').value;
+  var driver = document.getElementById('signDriverInp').value;
+  var payType = document.getElementById('signPayType').value;
+  var payAmt = Math.round(parseFloat(document.getElementById('signPayAmt').value) || 0);
+  if (!pendingSignImg && !pendingSiteImg) { alert('⚠️ 請至少上傳「簽收單照片」或「工地現場卸貨照片」才能進入價格檢查喔！'); return; }
+  for (var i = 0; i < orderList.length; i++) {
+    var o = orderList.slice(i, i + 1).pop();
+    if (o && o.id === id) {
+      o.status = 'signed'; o.driver = driver; o.payType = payType; o.payAmt = payAmt;
+      o.signImg = pendingSignImg; o.siteImg = pendingSiteImg;
+      break;
+    }
+  }
+  closeModal('signModal'); saveAllStores(); renderOrders();
+  alert('✅ 簽收單已上傳！請接著點綠色按鈕「💰 價格檢查完畢(閉環)」由把關人核對金額後正式結案！');
+}
+
+function openPriceCheckModal(id) {
+  var o = orderList.find(function(x){ return x.id === id; });
+  if (!o) return;
+  document.getElementById('pcOrderId').value = id;
+  document.getElementById('pcFinalTotalInp').value = o.totalAmt || 0;
+  document.getElementById('pcSummaryBox').innerHTML = '單號：' + o.id + ' ｜ 客戶：' + o.cust + (o.siteName ? ' (' + o.siteName + ')' : '') + '<br>原始應收總金額：' + fmtMoney(o.totalAmt);
+  document.getElementById('priceCheckModal').style.display = 'flex';
+}
+
+function confirmPriceCheckDone() {
+  var id = document.getElementById('pcOrderId').value;
+  var finalAmt = Math.round(parseFloat(document.getElementById('pcFinalTotalInp').value) || 0);
+  var checker = document.getElementById('pcCheckerInp').value;
+  for (var i = 0; i < orderList.length; i++) {
+    var o = orderList.slice(i, i + 1).pop();
+    if (o && o.id === id) { o.status = 'closed'; o.totalAmt = finalAmt; o.priceCheckedBy = checker; break; }
+  }
+  closeModal('priceCheckModal'); saveAllStores(); renderOrders();
+  alert('🏆 已由【' + checker + '】完成價格檢查完畢！本單已 100% 正式閉環並歸入【4. 每日已閉環簽收庫】！');
+}
+
+function printTintLabel(id) {
+  var o = orderList.find(function(x){ return x.id === id; });
+  if (!o) return;
+  document.getElementById('printArea').innerHTML =
+    '<div style="text-align:center; border:4px solid #000; padding:12mm; font-family:Microsoft JhengHei, sans-serif;">' +
+      '<div style="font-size:22px; font-weight:bold; border-bottom:3px solid #000; padding-bottom:6px;">明鎰漆料行｜客製調色防拿錯專屬標籤</div>' +
+      '<div style="font-size:38px; font-weight:bold; margin:12px 0;">' + o.tintSummary + '</div>' +
+      '<div style="font-size:26px; font-weight:bold; margin-bottom:8px;">客戶：' + o.cust + (o.siteName ? ' (' + o.siteName + ')' : '') + '</div>' +
+      '<div style="font-size:18px; font-weight:bold; border-top:2px dashed #000; padding-top:8px;">時間：' + o.timeStr + ' ｜ 單號：' + o.id + '</div>' +
+    '</div>';
+  window.print();
+}
+
+function addQuoteSubRow(prefill) {
+  var tbody = document.getElementById('quoteItemRows');
+  if (!tbody) return;
+  var tr = document.createElement('tr');
+  var p = prefill || {};
+  var capVal = p.cap || '5G';
+  tr.innerHTML =
+    '<td><input type="text" class="qi-name" list="itemDataList" value="' + (p.name || '') + '" placeholder="打兩字快選品名..." oninput="onQuoteItemPick(this)"></td>' +
+    '<td><input type="text" class="qi-cap" list="unitDataList" value="' + capVal + '" placeholder="點選或打字(85單位)"></td>' +
+    '<td><div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+      '<select class="qi-tbrand" style="width:34%; font-size:14px;"><option value="">無調色</option><option value="得利(千色號)">得利(千色號)</option><option value="青葉">青葉</option><option value="虹牌">虹牌</option><option value="噴漆">噴漆</option><option value="其他">其他</option></select>' +
+      '<input type="text" class="qi-tcode" style="width:30%; font-size:14px;" value="' + (p.tcode || '') + '" placeholder="色號/色名">' +
+      '<input type="text" class="qi-tnote" style="width:32%; font-size:14px;" value="' + (p.tnote || '') + '" placeholder="活備註">' +
+    '</div></td>' +
+    '<td><input type="number" class="qi-qty" value="' + (p.qty || 1) + '" min="1" oninput="recalcQuoteTotal()"></td>' +
+    '<td><input type="number" class="qi-price" value="' + (p.price || 0) + '" oninput="recalcQuoteTotal()"></td>' +
+    '<td class="qi-secret" style="background:#fef2f2; color:#991b1b; font-size:13px; font-weight:bold;">僅老闆king內部可查</td>' +
+    '<td><button type="button" class="btn-gray" onclick="this.closest(\'tr\').remove(); recalcQuoteTotal();">✖</button></td>';
+  tbody.appendChild(tr);
+  if (p.tbrand) tr.querySelector('.qi-tbrand').value = p.tbrand;
+  recalcQuoteTotal();
+}
+
+function onQuoteItemPick(inp) {
+  var nm = inp.value.trim();
+  if (lyDict.items && lyDict.items[nm]) {
+    var tr = inp.closest('tr');
+    var info = lyDict.items[nm];
+    if (!parseFloat(tr.querySelector('.qi-price').value)) tr.querySelector('.qi-price').value = info.price || 0;
+    tr.querySelector('.qi-secret').innerHTML = '<button type="button" class="btn-gray" style="font-size:12px; padding:3px 6px;" onclick="alert(\'🔒 內部機密（嚴禁給客人看）：\\n標準牌價：$' + info.price + '\\n最近進貨成本：$' + info.cost + '\')">👁️ 老闆king查底價</button>';
+    recalcQuoteTotal();
+  }
+}
+
+function recalcQuoteTotal() {
+  var rows = document.querySelectorAll('#quoteItemRows tr');
+  var sum = 0;
+  for (var i = 0; i < rows.length; i++) {
+    sum += Math.round((parseFloat(rows.item(i).querySelector('.qi-qty').value) || 0) * (parseFloat(rows.item(i).querySelector('.qi-price').value) || 0));
+  }
+  if (document.getElementById('qtAddTax').checked) sum = Math.round(sum * 1.05);
+  document.getElementById('qtGrandTotal').textContent = fmtMoney(sum);
+}
+</script>
+<!-- ==================== 第 12 張卡片（共 12 張）：報價核定轉單、調色表、每日閉環庫、JSON冷備份與收尾 ==================== -->
+<script>
+function createNewQuote() {
+  var cust = document.getElementById('qtCust').value.trim();
+  var site = document.getElementById('qtSite').value.trim();
+  var valid = document.getElementById('qtValid').value.trim() || '報價日起15日內有效';
+  var maker = document.getElementById('qtMaker').value;
+  if (!cust || !site) { alert('請填寫「報價客戶名稱」與「工程案名」喔！'); return; }
+  var trs = document.querySelectorAll('#quoteItemRows tr');
+  var items = new Array(), netSum = 0;
+  for (var i = 0; i < trs.length; i++) {
+    var row = trs.item(i);
+    var nm = row.querySelector('.qi-name').value.trim();
+    if (!nm) continue;
+    var cap = row.querySelector('.qi-cap').value;
+    var tbrand = row.querySelector('.qi-tbrand').value;
+    var tcode = row.querySelector('.qi-tcode').value.trim();
+    var tnote = row.querySelector('.qi-tnote').value.trim();
+    var qty = parseFloat(row.querySelector('.qi-qty').value) || 1;
+    var price = parseFloat(row.querySelector('.qi-price').value) || 0;
+    var sub = Math.round(qty * price);
+    netSum += sub;
+    items.push({ name: nm, cap: cap, tbrand: tbrand, tcode: tcode, tnote: tnote, qty: qty, price: price, sub: sub });
+  }
+  if (!items.length) { alert('請至少填寫一項報價品項喔！'); return; }
+  var addTax = document.getElementById('qtAddTax').checked;
+  var totalAmt = addTax ? Math.round(netSum * 1.05) : netSum;
+  var now = new Date();
+  var qId = 'QT-' + (now.getFullYear()-1911) + ('0'+(now.getMonth()+1)).slice(-2) + ('0'+now.getDate()).slice(-2) + '-' + ('00'+(quoteList.length+1)).slice(-2);
+  quoteList.unshift({
+    id: qId, dateStr: now.getFullYear() + '-' + ('0'+(now.getMonth()+1)).slice(-2) + '-' + ('0'+now.getDate()).slice(-2),
+    cust: cust, site: site, valid: valid, maker: maker, items: items, netSum: netSum, addTax: addTax, totalAmt: totalAmt, approved: false
+  });
+  document.getElementById('qtCust').value = '';
+  document.getElementById('qtSite').value = '';
+  document.getElementById('quoteItemRows').innerHTML = '';
+  addQuoteSubRow();
+  saveAllStores(); renderQuotes();
+  alert('💾 報價單已儲存！目前為【⏳ 待老闆king核定】，需由老闆king按核准後才能列印給客人喔！');
+}
+
+function approveQuoteByBoss(id) {
+  for (var i = 0; i < quoteList.length; i++) {
+    var q = quoteList.slice(i, i + 1).pop();
+    if (q && q.id === id) { q.approved = true; break; }
+  }
+  saveAllStores(); renderQuotes();
+  alert('👑 已由【老闆king】核定放行！現在可以列印正式報價單給客人（系統已自動過濾所有進價成本）！');
+}
+
+function printOfficialQuote(id) {
+  var q = quoteList.find(function(x){ return x.id === id; });
+  if (!q || !q.approved) { alert('🔒 必須先經過「👑 老闆king」按核准放行才能列印正式報價單喔！'); return; }
+  var rowsHtml = q.items.map(function(it, idx){
+    var colorTxt = (it.tbrand ? (it.tbrand + ' ' + it.tcode + ' ' + it.tnote) : '標準色');
+    return '<tr><td style="border:1px solid #000; padding:6px;">' + (idx+1) + '</td><td style="border:1px solid #000; padding:6px; text-align:left;">' + it.name + ' (' + it.cap + ')</td><td style="border:1px solid #000; padding:6px;">' + colorTxt + '</td><td style="border:1px solid #000; padding:6px;">' + it.qty + '</td><td style="border:1px solid #000; padding:6px; text-align:right;">' + fmtMoney(it.price) + '</td><td style="border:1px solid #000; padding:6px; text-align:right;">' + fmtMoney(it.sub) + '</td></tr>';
+  }).join('');
+  document.getElementById('printArea').innerHTML =
+    '<div style="font-family:Microsoft JhengHei, sans-serif; color:#000;">' +
+      '<h2 style="text-align:center; margin:0 0 8px 0;">明鎰漆料行｜工程報價單（正式核定版）</h2>' +
+      '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:bold;"><span>報價單號：' + q.id + ' ｜ 日期：' + q.dateStr + '</span><span>核准主管：👑 老闆king</span></div>' +
+      '<div style="margin-bottom:8px; font-weight:bold;">客戶名稱：' + q.cust + ' ｜ 工程案名：' + q.site + ' ｜ ' + q.valid + '</div>' +
+      '<table style="width:100%; border-collapse:collapse; text-align:center;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #000; padding:6px;">項次</th><th style="border:1px solid #000; padding:6px;">品名規格</th><th style="border:1px solid #000; padding:6px;">顏色/調色</th><th style="border:1px solid #000; padding:6px;">數量</th><th style="border:1px solid #000; padding:6px;">單價</th><th style="border:1px solid #000; padding:6px;">小計</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<div style="text-align:right; font-size:20px; font-weight:bold; margin-top:10px;">報價總金額（' + (q.addTax ? '含5%營業稅' : '未稅') + '）：' + fmtMoney(q.totalAmt) + '</div>' +
+    '</div>';
+  window.print();
+}
+
+function convertQuoteToOrder(id) {
+  var q = quoteList.find(function(x){ return x.id === id; });
+  if (!q) return;
+  switchMainTab('orders');
+  document.getElementById('ordCust').value = q.cust;
+  document.getElementById('ordSiteName').value = q.site;
+  document.getElementById('ordNote').value = '由報價單 ' + q.id + ' 成交轉入';
+  document.getElementById('ordAddTax').checked = q.addTax;
+  document.getElementById('orderItemRows').innerHTML = '';
+  for (var i = 0; i < q.items.length; i++) {
+    var it = q.items.slice(i, i + 1).pop();
+    addOrderSubRow({ name: it.name, cap: it.cap, tbrand: it.tbrand, tcode: it.tcode, tnote: it.tnote, qty: it.qty, price: it.price });
+  }
+  alert('🚀 已將報價單【' + q.id + '】1 秒帶入建單表！請確認分流與單項貨況後按「確認建單」即可！');
+}
+
+function renderQuotes() {
+  var tbody = document.getElementById('quoteTblBody');
+  tbody.innerHTML = quoteList.map(function(q){
+    var sumTxt = q.items.map(function(it){ return it.name + ' x' + it.qty; }).join('、');
+    var stHtml = q.approved ? '<span class="badge st-green">👑 老闆king已核定放行</span>' : '<span class="badge st-red">🔒 待老闆king核定中</span>';
+    var btns = !q.approved ? '<button type="button" class="btn btn-red" style="padding:5px 8px; font-size:14px;" onclick="approveQuoteByBoss(\'' + q.id + '\')">👑 老闆king核准放行</button>' :
+      '<button type="button" class="btn btn-blue" style="padding:5px 8px; font-size:14px;" onclick="printOfficialQuote(\'' + q.id + '\')">🖨️ 列印正式報價單</button> <button type="button" class="btn btn-green" style="padding:5px 8px; font-size:14px;" onclick="convertQuoteToOrder(\'' + q.id + '\')">🚀 成交轉正式訂單</button>';
+    return '<tr><td><b>' + q.id + '</b><div>' + q.dateStr + '</div></td><td><b>' + q.cust + '</b><div style="color:#0369a1;">' + q.site + '</div></td><td style="text-align:left;">' + sumTxt + '</td><td><b>' + fmtMoney(q.totalAmt) + '</b></td><td>' + stHtml + '</td><td>' + btns + '</td></tr>';
+  }).join('');
+}
+
+function renderTintHistory() {
+  var q = (document.getElementById('searchTintInp').value || '').trim().toLowerCase();
+  var list = tintHistoryList.filter(function(t){
+    return !q || (t.cust + t.siteName + t.brand + t.code + t.note + t.itemDesc).toLowerCase().indexOf(q) !== -1;
+  });
+  document.getElementById('tintTblBody').innerHTML = list.map(function(t){
+    return '<tr><td><b>' + t.tintNo + '</b><div>' + t.dateStr + '</div></td><td><b>' + t.cust + '</b><div>' + (t.siteName || '') + '</div></td><td><span class="tag-tint">' + t.brand + '</span></td><td><b>' + t.code + '</b></td><td style="text-align:left;">' + (t.note || '-') + '</td><td>' + t.itemDesc + '</td><td>' + t.maker + '</td></tr>';
+  }).join('');
+}
+
+function renderClosedOrders() {
+  var dFilter = document.getElementById('closedDateFilter').value;
+  var list = orderList.filter(function(o){
+    if (o.status !== 'closed') return false;
+    if (dFilter && o.dateIso !== dFilter) return false;
+    return true;
+  });
+  document.getElementById('closedTblBody').innerHTML = list.map(function(o){
+    var itemTxt = (o.items || new Array()).map(function(it){ return it.name + 'x' + it.qty; }).join('、');
+    var imgs = (o.signImg ? '<img src="' + o.signImg + '" class="thumb-img" onclick="window.open(this.src)"> ' : '') + (o.siteImg ? '<img src="' + o.siteImg + '" class="thumb-img" onclick="window.open(this.src)">' : '');
+    return '<tr><td><b>' + o.dateIso + '</b><div>' + o.id + '</div></td><td><b>' + o.cust + '</b><div>' + (o.siteName || '') + '</div></td><td style="text-align:left;">' + itemTxt + '</td><td><b>' + fmtMoney(o.totalAmt) + '</b></td><td>' + imgs + '</td><td><span class="badge st-green">🏆 ' + o.priceCheckedBy + ' 價格檢查完畢</span></td></tr>';
+  }).join('');
+}
+
+function exportClosedCsv() {
+  var rows = new Array(new Array('日期','單號','客戶名稱','工地案名','品名明細','應收總金額','價格檢查把關人'));
+  orderList.filter(function(o){ return o.status === 'closed'; }).forEach(function(o){
+    var itemTxt = (o.items || new Array()).map(function(it){ return it.name + 'x' + it.qty; }).join(' / ');
+    rows.push(new Array(o.dateIso, o.id, o.cust, o.siteName || '', itemTxt, o.totalAmt, o.priceCheckedBy));
+  });
+  var csv = '\uFEFF' + rows.map(function(r){ return r.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' }));
+  a.download = '明鎰_每日已閉環簽收備份_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function exportFullJsonBackup() {
+  var pkg = { exportedAt: new Date().toISOString(), orders: orderList, quotes: quoteList, tints: tintHistoryList, lyDict: lyDict };
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(new Array(JSON.stringify(pkg, null, 2)), { type: 'application/json' }));
+  a.download = '明鎰第三棟全套冷資料備份_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function syncAllData() {
+  saveAllStores(); refreshLyDatalists(); renderBossNotes(); renderOrders(); renderQuotes(); renderTintHistory(); renderClosedOrders();
+  if (confirm('🔄 全店四大看板與永久保存庫已同步更新！\n\n是否順便下載一份「完整 JSON 冷資料雙保險備份檔」（含調色表、報價單與簽收照片，方便換電腦一鍵還原）？')) {
+    exportFullJsonBackup();
+  }
+}
+
+refreshLyDatalists();
+addOrderSubRow();
+addQuoteSubRow();
+renderBossNotes();
+renderOrders();
+</script>
+</body>
+</html>
