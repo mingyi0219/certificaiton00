@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明鎰統帥儀表板</title><style>
+body{font-family:"Microsoft JhengHei",sans-serif;background:#F5F5F0;color:#2C3E50;margin:0;padding:18px}
+.wrap{max-width:1100px;margin:auto}h1{font-size:34px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:#fff;border:1px solid #E3E7E4;border-radius:20px;padding:26px;font-size:26px;font-weight:900}
+.num{font-size:52px;margin-top:8px}.red{color:#B94A48}.yellow{color:#9A7600}.green{color:#2F7D4F}.blue{color:#5B7A96}
+button{background:#5B7A96;color:#fff;border:0;border-radius:14px;padding:16px 24px;font-size:22px;font-weight:900;cursor:pointer}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>👑 明鎰統帥儀表板</h1>
+<p style="font-size:22px">三秒看全店：紅要處理、黃待確認、綠完成</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+<button onclick="loginRole('boss')">👑 老闆king</button>
+<button onclick="loginRole('store')">👩‍💻 門市後勤</button>
+<button onclick="loginRole('delivery')">🚚 配送單位</button>
+<button onclick="loadAll()">🔄 更新</button></div>
+<div id="roleInfo" style="font-size:22px;font-weight:900">請先選身分登入</div>
+<div class="grid" style="margin-top:16px">
+<div class="card red">🔴 訂單待處理<div class="num" id="orders">-</div></div>
+<div class="card yellow">🟡 待月結請款<div class="num" id="monthly">-</div></div>
+<div class="card yellow">🎫 支票保管<div class="num" id="checks">-</div></div>
+<div class="card green">🎨 調色登記<div class="num" id="tints">-</div></div>
+<div class="card blue">🧾 出廠證明<div class="num">第一棟</div></div>
+<div class="card blue">💰 每日現金<div class="num">第二棟</div></div>
+</div><p id="status" style="font-size:20px"></p></div>
+<script>
+var BRIDGE='https://script.google.com/macros/s/AKfycbwpUAfBZAqszoJpWtJfRHnS3dGnJt7NhGwRDP4367a1jIKAnpjewZZnew-j6x6plIffnA/exec';
+function count(sheet,id){fetch(BRIDGE+'?action=list&sheet='+encodeURIComponent(sheet)).then(function(r){return r.json();}).then(function(d){document.getElementById(id).textContent=Math.max(0,(d.values||[]).length-1)+' 筆';}).catch(function(){document.getElementById(id).textContent='讀不到';});}
+function loadAll(){count('訂單','orders');count('月結','monthly');count('支票','checks');count('調色','tints');document.getElementById('status').textContent='更新時間：'+new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});}
+
+function loginRole(role){
+  var key='mingyi_portal_pwd_'+role;
+  var saved=localStorage.getItem(key);
+  if(!saved){
+    var p1=prompt('第一次使用，請設定密碼（只存這台裝置）'); if(!p1)return;
+    var p2=prompt('再輸入一次密碼'); if(p1!==p2){alert('兩次密碼不一樣');return;}
+    localStorage.setItem(key,p1);
+  }else{
+    var p=prompt('請輸入密碼'); if(p!==saved){alert('密碼不對');return;}
+  }
+  localStorage.setItem('mingyi_portal_role',role);
+  applyRole(role);
+}
+function applyRole(role){
+  var names={boss:'👑 老闆king 張明豐：全部可看',store:'👩‍💻 門市後勤 張宇澄：建單調色進貨請款',delivery:'🚚 配送單位 張偉德：只看待送地址拍照'};
+  document.getElementById('roleInfo').textContent=names[role]||'請先選身分登入';
+  document.querySelectorAll('.card').forEach(function(c){
+    var t=c.textContent;
+    c.style.display=(role==='delivery' && /月結|支票|現金/.test(t))?'none':'block';
+  });
+}
+applyRole(localStorage.getItem('mingyi_portal_role')||'');
+loadAll();
+</script></body></html>
