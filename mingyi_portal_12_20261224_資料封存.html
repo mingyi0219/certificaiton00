@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明鎰統帥儀表板</title><style>
+body{font-family:"Microsoft JhengHei",sans-serif;background:#F5F5F0;color:#2C3E50;margin:0;padding:18px}
+.wrap{max-width:1100px;margin:auto}h1{font-size:34px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:#fff;border:1px solid #E3E7E4;border-radius:20px;padding:26px;font-size:26px;font-weight:900}
+.num{font-size:52px;margin-top:8px}.red{color:#B94A48}.yellow{color:#9A7600}.green{color:#2F7D4F}.blue{color:#5B7A96}
+button{background:#5B7A96;color:#fff;border:0;border-radius:14px;padding:16px 24px;font-size:22px;font-weight:900;cursor:pointer}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>👑 明鎰統帥儀表板 v12</h1>
+<p style="font-size:22px">三秒看全店：紅要處理、黃待確認、綠完成</p>
+<p style="font-size:20px;font-weight:900;color:#5B7A96">連結版本：第一棟 v11｜第二棟 v16｜第三棟 v37｜第四棟 v07</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+<button onclick="loginRole('boss')">👑 老闆king</button>
+<button onclick="loginRole('store')">👩‍💻 門市後勤</button>
+<button onclick="loginRole('delivery')">🚚 配送單位</button>
+<button onclick="loadAll()">🔄 更新</button></div>
+<div id="roleInfo" style="font-size:22px;font-weight:900">請先選身分登入</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
+<button onclick="window.open('https://mingyi0219.github.io/certificaiton00/mingyi_certification_11_20261222_%E5%87%8D%E7%B5%90%E7%AA%97%E6%A0%BC_OCR_%E8%B2%A1%E8%B2%A1%E8%B7%91%E8%B7%91.html')">🧾 第一棟證明 v11</button>
+<button onclick="window.open('https://mingyi0219.github.io/certificaiton00/mingyi_cash_16_20261222_%E5%96%AE%E8%99%9F%E5%AE%A2%E6%88%B6%E5%88%86%E6%AC%84.html')">💰 第二棟現金 v16</button>
+<button onclick="window.open('https://mingyi0219.github.io/certificaiton00/mingyiyi_order_37_20261224_%E8%B3%87%E8%A8%8A%E8%A1%8C%E5%BC%B7%E9%81%8E%E6%BF%BE.html')">📋 第三棟訂單 v37</button>
+<button onclick="window.open('https://mingyi0219.github.io/certificaiton00/mingyiyi_ar_ap_07_20261222_%E6%96%B0%E5%BE%B7%E5%85%89%E8%B1%AA%E7%81%B0_OCR_%E8%B2%A1%E8%B2%A1%E8%B7%91%E8%B7%91.html')">🏭 第四棟進貨月結 v07</button>
+</div><div class="grid" style="margin-top:16px">
+<div class="card red">🔴 訂單待處理<div class="num" id="orders">-</div></div>
+<div class="card yellow">🟡 待月結請款<div class="num" id="monthly">-</div></div>
+<div class="card yellow">🎫 支票保管<div class="num" id="checks">-</div></div>
+<div class="card green">🎨 調色登記<div class="num" id="tints">-</div></div>
+<div class="card blue">🧾 出廠證明<div class="num" id="certCount">-</div></div>
+<div class="card blue">💰 每日現金結餘<div class="num" id="cashBal">-</div><div id="cashDiff" style="font-size:22px"></div></div><div class="card red" id="priceCard">📢 廠商漲價通知（總倉庫）<div id="priceList" style="font-size:22px;margin-top:10px">按更新讀總倉庫「廠商通知」分頁</div>
+<div style="margin-top:14px;font-size:20px">
+<label>日期 <input id="pnDate" value="115/12/24" style="font-size:20px;padding:8px;width:130px"></label>
+<label>廠商 <input id="pnVendor" style="font-size:20px;padding:8px;width:130px"></label>
+<label>品牌 <input id="pnBrand" style="font-size:20px;padding:8px;width:110px"></label>
+<label>產品 <input id="pnProduct" style="font-size:20px;padding:8px;width:140px"></label>
+<label>性質 <input id="pnNature" placeholder="水性/油性" style="font-size:20px;padding:8px;width:110px"></label>
+<label>分類 <input id="pnCat" placeholder="防水產品" style="font-size:20px;padding:8px;width:130px"></label>
+<label>舊價 <input id="pnOld" inputmode="numeric" style="font-size:20px;padding:8px;width:90px"></label>
+<label>新價 <input id="pnNew" inputmode="numeric" style="font-size:20px;padding:8px;width:90px"></label>
+<label>結束日 <input id="pnEnd" placeholder="不確定" style="font-size:20px;padding:8px;width:110px"></label>
+<label>備註 <input id="pnNote" style="font-size:20px;padding:8px;width:160px"></label>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+<button onclick="submitPriceNotice()">送出到總倉庫</button>
+</div>
+<div id="pnStatus" style="font-size:20px;margin-top:10px">資料存總倉庫「廠商通知」分頁，改版抓得回來；只顯示品名與新牌價，不顯示進價。新輸入預設「使用中」；封存的資料保留在總倉庫、不在儀表板顯示，要封存請在總倉庫 L 欄狀態改「封存」，不永久刪除。</div>
+</div>
+<div class="card green" id="nipponCard">🎨 立邦最近配方（總倉庫）<div id="nipponList" style="font-size:22px;margin-top:10px">按更新讀總倉庫「立邦配方」分頁</div><div style="font-size:20px;margin-top:10px">顯示最近 5 筆使用中配方：客戶、色號、系統、色母與數量；配方可看，不顯示價格。封存配方保留在總倉庫「立邦配方」U 欄狀態改「封存」後不在儀表板顯示，不永久刪除。</div></div>
+</div><p id="status" style="font-size:20px"></p></div>
+<script>
+var BRIDGE='https://script.google.com/macros/s/AKfycbzUaLRpdXSuZaLCGPzoIxSt92H1U38J_VMOPO8aEwrf7FIDv70FdMUGI9AUxbrGEajPHg/exec';
+function count(sheet,id){fetch(BRIDGE+'?action=list&sheet='+encodeURIComponent(sheet)).then(function(r){return r.json();}).then(function(d){document.getElementById(id).textContent=Math.max(0,(d.values||[]).length-1)+' 筆';}).catch(function(){document.getElementById(id).textContent='讀不到';});}
+
+var PRICE_SHEET='廠商通知';
+function bridgeAppend(sheet,row){var u=BRIDGE+'?action=append&sheet='+encodeURIComponent(sheet)+'&row='+encodeURIComponent(JSON.stringify(row));return fetch(u,{mode:'no-cors'}).then(function(){return true;}).catch(function(){return false;});}
+var NIPPON_SHEET='立邦配方';
+function isActiveStatus(v){var t=String(v==null?'':v).trim();return t===''||t==='使用中';}
+function escHtml(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function formatPriceNotice(r){return '📢 '+escHtml(r[2])+' '+escHtml(r[3])+' 新牌價 $'+escHtml(r[7])+'（'+escHtml(r[0])+'）';}
+function formatNipponRecipe(r){return '🎨 客戶 '+escHtml(r[1])+'｜色號 '+escHtml(r[3])+'｜'+escHtml(r[2])+'｜色母 '+escHtml(r[4])+'｜'+escHtml(r[6])+' 罐 '+escHtml(r[7])+'（'+escHtml(r[0])+'）';}
+function loadPriceNotices(){fetch(BRIDGE+'?action=list&sheet='+encodeURIComponent(PRICE_SHEET)).then(function(r){return r.json();}).then(function(d){var rows=(d.values||[]).slice(1).filter(function(r){return r&&r.length>3&&isActiveStatus(r[11]);});var el=document.getElementById('priceList');if(!rows.length){el.textContent='總倉庫尚無使用中漲價通知';return;}el.innerHTML=rows.slice(-5).reverse().map(formatPriceNotice).join('<br>');}).catch(function(){document.getElementById('priceList').textContent='讀不到總倉庫，請確認橋樑與分頁';});}
+function loadNipponRecipes(){fetch(BRIDGE+'?action=list&sheet='+encodeURIComponent(NIPPON_SHEET)).then(function(r){return r.json();}).then(function(d){var rows=(d.values||[]).slice(1).filter(function(r){return r&&r.length>7&&(r[1]||r[3])&&isActiveStatus(r[20]);});var el=document.getElementById('nipponList');if(!rows.length){el.textContent='總倉庫尚無使用中立邦配方';return;}el.innerHTML=rows.slice(-5).reverse().map(formatNipponRecipe).join('<br>');}).catch(function(){document.getElementById('nipponList').textContent='讀不到總倉庫，請確認橋樑與「立邦配方」分頁';});}
+function currentUser(){var r=localStorage.getItem('mingyi_portal_role');return r==='boss'?'老闆king':(r==='store'?'門市後勤':'未選身分');}
+async function submitPriceNotice(){var row=[pnDate.value,pnVendor.value,pnBrand.value,pnProduct.value,pnNature.value,pnCat.value,Number(pnOld.value)||'',Number(pnNew.value)||'',pnEnd.value,pnNote.value,currentUser(),'使用中'];if(!row[1]||!row[3]||!row[7]){alert('廠商、產品、新價必填');return;}if(!confirm('確認寫入總倉庫「廠商通知」？\n'+row.join(' / ')))return;var ok=await bridgeAppend(PRICE_SHEET,row);document.getElementById('pnStatus').textContent=ok?'已送出登記，請到 Google 試算表明鎰總倉庫「廠商通知」分頁確認':'送出失敗，請截圖給財財';if(ok)loadPriceNotices();}
+function loadAll(){ if(!localStorage.getItem('mingyi_bridge_token')){var t=prompt('請輸入總倉庫通行碼（只存這台裝置）'); if(t)localStorage.setItem('mingyi_bridge_token',t);} count('訂單','orders');count('月結','monthly');count('支票','checks');count('調色','tints');loadPriceNotices();loadNipponRecipes();document.getElementById('status').textContent='更新時間：'+new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});}
+
+function loginRole(role){
+  var key='mingyi_portal_pwd_'+role;
+  var saved=localStorage.getItem(key);
+  if(!saved){
+    var p1=prompt('第一次使用，請設定密碼（只存這台裝置）'); if(!p1)return;
+    var p2=prompt('再輸入一次密碼'); if(p1!==p2){alert('兩次密碼不一樣');return;}
+    localStorage.setItem(key,p1);
+  }else{
+    var p=prompt('請輸入密碼'); if(p!==saved){alert('密碼不對');return;}
+  }
+  localStorage.setItem('mingyi_portal_role',role);
+  applyRole(role);
+}
+function applyRole(role){
+  var names={boss:'👑 老闆king 張明豐：全部可看',store:'👩‍💻 門市後勤 張宇澄：建單調色進貨請款',delivery:'🚚 配送單位 張偉德：只看待送地址拍照'};
+  document.getElementById('roleInfo').textContent=names[role]||'請先選身分登入';
+  document.querySelectorAll('.card').forEach(function(c){
+    var t=c.textContent;
+    c.style.display=(role==='delivery' && /月結|支票|現金|漲價|價格通知/.test(t))?'none':'block';
+  });
+}
+applyRole(localStorage.getItem('mingyi_portal_role')||'');
+loadAll();
+</script>
+<!-- 明鎰共通：財財跑跑等待 + 本機PaddleOCR橋 + 日期轉盤/手KEY -->
+<style>
+#caicaiLoader{position:fixed;inset:0;background:rgba(245,245,240,.92);z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;font-family:"Microsoft JhengHei",sans-serif}
+#caicaiLoader.on{display:flex}
+#caicaiLoader .dog{font-size:84px;animation:caicaiRun .45s infinite alternate ease-in-out}
+#caicaiLoader .bar{width:min(320px,80vw);height:18px;background:#E3E7E4;border-radius:999px;overflow:hidden;margin-top:14px}
+#caicaiLoader .bar i{display:block;height:100%;width:45%;background:#5B7A96;border-radius:999px;animation:caicaiBar 1s infinite alternate ease-in-out}
+#caicaiLoader .txt{font-size:24px;font-weight:900;color:#2C3E50;margin-top:12px}
+@keyframes caicaiRun{from{transform:translateX(-38px) rotate(-5deg)}to{transform:translateX(38px) rotate(5deg)}}
+@keyframes caicaiBar{from{transform:translateX(-20px)}to{transform:translateX(190px)}}
+.roc-manual{display:block;width:100%;margin-top:6px;padding:12px;border:2px solid #5B7A96;border-radius:10px;font-size:19px;font-weight:900;background:#fff;color:#1F2D3A;box-sizing:border-box}
+@media print{#caicaiLoader,.roc-manual{display:none!important}}
+</style>
+<div id="caicaiLoader" aria-live="polite"><div class="dog">🐶</div><div class="txt">財財跑跑中…</div><div class="bar"><i></i></div></div>
+<script>
+window.showCaicai=function(t){var e=document.getElementById('caicaiLoader');if(e){e.querySelector('.txt').textContent=t||'財財跑跑中…';e.classList.add('on');}};
+window.hideCaicai=function(){var e=document.getElementById('caicaiLoader');if(e)e.classList.remove('on');};
+(function(){var f=window.fetch;if(f&&!f._caicai){var w=function(){showCaicai();return f.apply(this,arguments).then(function(r){hideCaicai();return r;},function(e){hideCaicai();throw e;});};w._caicai=1;window.fetch=w;}
+window.addEventListener('load',function(){showCaicai('財財跑跑載入中…');setTimeout(hideCaicai,650);});
+function rocFromIso(v,type){if(!v)return '';var p=v.split(/[-T:]/);var y=parseInt(p[0],10)-1911;if(type==='month')return y+'/'+p[1];var s=y+'/'+p[1]+'/'+p[2];if(type==='datetime-local'&&p[3])s+=' '+p[3]+':'+p[4];return s;}
+function isoFromRoc(v,type){v=(v||'').trim().replace(/[年月]/g,'/').replace(/日/g,'');var m=v.match(/^(\d{2,3})\/(\d{1,2})(?:\/(\d{1,2}))?(?:\s+(\d{1,2}):(\d{2}))?$/);if(!m)return null;var y=parseInt(m[1],10);if(y<1000)y+=1911;var mo=('0'+m[2]).slice(-2);if(type==='month')return y+'-'+mo;var d=('0'+(m[3]||'1')).slice(-2);var s=y+'-'+mo+'-'+d;if(type==='datetime-local')s+='T'+('0'+(m[4]||'9')).slice(-2)+':'+(m[5]||'00');return s;}
+function attachRoc(el){if(el.dataset.rocDone)return;el.dataset.rocDone=1;var inp=document.createElement('input');inp.className='roc-manual no-print';inp.placeholder=el.type==='month'?'手KEY民國年月：115/11':'手KEY民國日期：115/12/22';inp.value=rocFromIso(el.value,el.type);el.insertAdjacentElement('afterend',inp);
+el.addEventListener('change',function(){inp.value=rocFromIso(el.value,el.type);});
+inp.addEventListener('change',function(){var iso=isoFromRoc(inp.value,el.type);if(!iso){inp.style.borderColor='#dc2626';alert('日期格式請打 115/12/22，月份打 115/11');return;}inp.style.borderColor='#5B7A96';el.value=iso;inp.value=rocFromIso(iso,el.type);el.dispatchEvent(new Event('change',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}));});}
+function scanDates(){document.querySelectorAll('input[type="date"],input[type="month"],input[type="datetime-local"]').forEach(attachRoc);}
+document.addEventListener('DOMContentLoaded',scanDates);setTimeout(scanDates,300);setInterval(scanDates,3000);
+window.mingyiOcr=async function(dataUrl){showCaicai('財財跑跑抓字中…');try{var r=await fetch('http://127.0.0.1:8765/ocr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl})});if(!r.ok)throw new Error('OCR '+r.status);var d=await r.json();return d.texts||d.rec_texts||[];}finally{hideCaicai();}};
+window.mingyiOcrText=async function(dataUrl){var t=await window.mingyiOcr(dataUrl);return t.join('\n');};
+})();
+</script>
+<script>function localSummary(){try{var certs=JSON.parse(localStorage.getItem('my_iso_logs')||'[]');document.getElementById('certCount').textContent=certs.length+' 筆';}catch(e){}try{var logs=JSON.parse(localStorage.getItem('my_cash_logs')||'[]');if(logs.length){var last=logs[logs.length-1];document.getElementById('cashBal').textContent='$'+Number(last.expected||0).toLocaleString();document.getElementById('cashDiff').textContent='短溢：$'+Number(last.diff||0).toLocaleString();}else{document.getElementById('cashBal').textContent='本機無紀錄';}}catch(e){}}localSummary();setInterval(localSummary,5000);</script></body></html>
