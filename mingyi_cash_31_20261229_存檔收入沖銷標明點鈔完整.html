@@ -1,0 +1,2393 @@
+<!-- ==================== 第 1 張卡片（共 12 張）：網頁基本設定與三大帳本頁籤樣式 ==================== -->
+<!DOCTYPE html>
+<!-- 明鎰第二棟 v31｜2026-12-29｜存檔歷史總表收入/銷貨/進貨帶入修復、期別統一月份、沖銷單號進銷標明、點鈔面額完整顯示；保留 v30 銷退退款歸支出；v30 原檔保留不動 -->
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+<title>明鎰漆料行 - 現金點鈔與內外帳會計結算系統 (ISO閉環版) v30 2026-12-29 銷退退款歸支出</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif; background: #e9ecef; margin: 0; padding: 14px; color: #000000; font-size: 18px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; color: #fff; padding: 14px 18px; border-radius: 12px; margin-bottom: 12px; }
+  .top-bar h1 { margin: 0; font-size: 22px; }
+  .guide-banner { background: #fef9c3; border: 2px solid #eab308; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 16px; line-height: 1.6; color: #000; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi-card { background: #fff; padding: 14px 16px; border-radius: 10px; border: 2px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .kpi-card .lbl { font-size: 15px; font-weight: bold; color: #334155; }
+  .kpi-card .val { font-size: 26px; font-weight: bold; color: #000000; margin-top: 4px; }
+  .iso-bar { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr; gap: 10px; background: #fffbeb; border: 2px solid #f59e0b; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+  .iso-bar label { display: block; font-size: 15px; font-weight: bold; color: #000000; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], textarea, select { width: 100%; padding: 8px 10px; border: 2px solid #64748b; border-radius: 6px; font-size: 17px; font-weight: bold; color: #000000; font-family: inherit; }
+  .manual-yellow { background: #fef08a; border-color: #d97706; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn { flex: 1; min-width: 200px; padding: 14px; font-size: 19px; font-weight: bold; border: 2px solid #64748b; border-radius: 10px; background: #cbd5e1; color: #1e293b; cursor: pointer; text-align: center; }
+  .tab-btn.active { background: #2563eb; color: #fff; border-color: #1d4ed8; box-shadow: 0 3px 8px rgba(37,99,235,0.3); }
+<!-- ==================== 第 2 張卡片（共 12 張）：表格框線、手機RWD與A4列印樣式 ==================== -->
+  .sheet-paper { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); margin-bottom: 18px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; align-items: flex-start; }
+  table.cash-tbl { width: 100%; border-collapse: collapse; font-size: 16px; }
+  table.cash-tbl th { background: #1e293b; color: #fff; padding: 8px 6px; border: 1px solid #000; text-align: center; }
+  table.cash-tbl td { border: 1px solid #000; padding: 4px 6px; text-align: center; color: #000; }
+  table.cash-tbl input, table.cash-tbl select { border: none; background: #f8fafc; padding: 5px; font-size: 15.5px; border-radius: 4px; width: 100%; }
+  table.cash-tbl input.num-inp { text-align: right; background: #eff6ff; }
+  .denom-inp { text-align: center !important; background: #fef08a !important; border: 1.5px solid #d97706 !important; }
+  .sum-box { margin-top: 16px; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
+  .sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid #000; }
+  .sum-cell { padding: 10px; border-right: 1px solid #000; text-align: center; }
+  .sum-cell:last-child { border-right: none; }
+  .sum-cell .t { font-size: 15px; font-weight: bold; color: #334155; }
+  .sum-cell .n { font-size: 22px; font-weight: bold; color: #000000; margin-top: 4px; }
+  .diff-banner { padding: 14px; text-align: center; font-size: 22px; font-weight: bold; color: #000000; }
+  .st-ok { background: #86efac !important; }
+  .st-err { background: #fca5a5 !important; }
+  .btn { padding: 12px 18px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-gray { background: #e2e8f0; color: #000; border: 1px solid #64748b; padding: 6px 12px; font-size: 15px; }
+  .log-wrap { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); overflow-x: auto; }
+  table.log-tbl { width: 100%; border-collapse: collapse; font-size: 15px; white-space: nowrap; margin-top: 10px; }
+  table.log-tbl th { background: #1e293b; color: #fff; padding: 9px 8px; border: 1px solid #475569; }
+  table.log-tbl td { padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: #000; }
+  .date-picker-input { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='16' height='16' fill='%23b45309' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px; }
+  #calPopup { display: none; position: fixed; z-index: 2000; background: #f1f5f9; border: 2px solid #64748b; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); padding: 12px; width: 290px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 18px; margin-bottom: 8px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-day { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 6px 0; cursor: pointer; font-weight: bold; }
+  .cal-day.today { background: #475569; color: #fff; }
+  @media screen and (max-width: 900px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .iso-bar { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr; }
+    .sum-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    @page { size: A4; margin: 8mm; }
+    body { background: #fff; padding: 0; }
+    .no-print, .log-wrap, .top-bar, .guide-banner, .tabs { display: none !important; }
+    .sheet-paper { box-shadow: none; padding: 0; }
+  }
+
+  @media screen {
+    body { background:#F5F5F0; color:#2C3E50; font-size:18px; line-height:1.55; }
+    .top-bar { background:#3E5366; border-radius:16px; padding:18px 20px; }
+    .guide-banner { background:#EEF3F6; border:1px solid #C7D3DD; border-radius:16px; }
+    .kpi-card,.iso-bar,.sheet-paper,.log-wrap { background:#fff; border:1px solid #E3E7E4; border-radius:16px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+    .iso-bar { background:#FAF8F5; }
+    input[type="text"],input[type="number"],textarea,select { min-height:52px; border:1.5px solid #B9C6CF; border-radius:10px; font-size:18px; }
+    .manual-yellow { background:#FFF7D6; border-color:#D8B84A; }
+    .tab-btn { background:#E8EEF2; border:1px solid #C7D3DD; border-radius:999px; min-height:60px; }
+    .tab-btn.active { background:#5B7A96; border-color:#5B7A96; }
+    .btn { min-height:58px; border-radius:12px; font-size:19px; }
+    .btn-green { background:#6B8E78; } .btn-blue { background:#5B7A96; }
+    table.cash-tbl th, table.log-tbl th { background:#3E5366; border-color:#526B80; padding:12px 8px; }
+    table.cash-tbl td, table.log-tbl td { border-color:#E0E5E9; padding:10px 8px; }
+    table.log-tbl { table-layout:fixed; width:max-content; min-width:0; white-space:normal; }
+    table.log-tbl th, table.log-tbl td { overflow-wrap:anywhere; word-break:break-word; white-space:normal; vertical-align:middle; }
+    .petty-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:14px; }
+    .petty-cell { background:#FAF8F5; border:1px solid #E3E7E4; border-radius:12px; padding:12px; text-align:center; }
+    .petty-cell label { display:block; font-weight:bold; margin-bottom:6px; }
+    .row-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+    @media (max-width:900px){ .petty-grid{grid-template-columns:1fr 1fr;} .top-bar .btn{width:100%;} }
+  }
+
+  .wizard{background:#fff;border:1px solid #E3E7E4;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .wizard h2{margin:0 0 6px;font-size:22px}.wizard .hint{color:#5B7A96;margin-bottom:14px}
+  .wiz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.wiz-grid label{font-weight:bold;display:block;margin-bottom:6px}
+  .wiz-grid .full{grid-column:1/-1}.checkline{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:19px;font-weight:bold}
+  .checkline input{width:26px;height:26px}.locked{opacity:.45}.statline{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .stat{background:#EEF3F6;border-radius:999px;padding:8px 14px;font-weight:bold}
+  @media(max-width:900px){.wiz-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.wiz-grid{grid-template-columns:1fr}}
+
+  :root{color-scheme:light}
+  html,body{background:#F5F5F0 !important;color:#1F2D3A !important}
+  input,select,textarea{background:#FFFFFF !important;color:#1F2D3A !important;border:2px solid #7A93A8 !important;font-size:19px !important;font-weight:700}
+  input::placeholder,textarea::placeholder{color:#5F7180 !important;opacity:1}
+  input:disabled,select:disabled,textarea:disabled{background:#EEF2F4 !important;color:#526675 !important;border-color:#C4D0D8 !important;opacity:1}
+  option{background:#FFFFFF;color:#1F2D3A}
+  .wizard,.sheet-paper,.log-wrap,.kpi-card,.iso-bar{background:#FFFFFF !important;color:#1F2D3A !important}
+  label,.wizard h2,.wizard .hint{color:#1F2D3A !important}
+  .checkline input{accent-color:#5B7A96}
+  #inRows input { font-size:16px !important; padding:6px 4px !important; }
+  #inRows .income-doc { letter-spacing:0; white-space:nowrap; font-size:14px !important; }
+  table.cash-tbl { table-layout:fixed; }
+  #outRows input.num-inp, #inRows input.num-inp { font-size:17px !important; font-weight:800; text-align:right; }
+  .denom-col { grid-column:1/-1; max-width:560px; }
+  @media print { .three-col{grid-template-columns:1fr 1.15fr !important; gap:8px;} .denom-col{grid-column:1/-1;} table.cash-tbl{font-size:13px;} #inRows .income-doc{font-size:11px !important;} }
+  @media print { #inRows input { font-size:14px !important; padding:4px 2px !important; } }
+
+  /* ===== v22：支出彈跳視窗、單筆清單、列印彙總頁（螢幕隱藏） ===== */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(31,45,58,.55);z-index:3000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px 10px}
+  .modal-overlay.open{display:flex}
+  .modal-panel{width:min(1020px,97vw);max-height:94vh;overflow-y:auto;border-radius:16px}
+  .modal-panel .wizard{margin:0}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .step-tag{display:inline-block;background:#5B7A96;color:#fff;border-radius:999px;padding:3px 12px;font-size:15px;margin-right:6px}
+  .missing-box{background:#FFF7D6;border:2px solid #D8B84A;border-radius:12px;padding:10px 14px;font-weight:bold;line-height:1.6}
+  .missing-box.ok{background:#E7F3EA;border-color:#6B8E78}
+  .cat-hint{color:#3E5366;font-weight:bold;margin-top:6px;line-height:1.5}
+  .single-tbl{width:100%;border-collapse:collapse;font-size:16px;min-width:860px}
+  .single-tbl th{background:#3E5366;color:#fff;padding:10px 8px;border:1px solid #526B80;white-space:nowrap}
+  .single-tbl td{border:1px solid #D8E0E6;padding:8px;text-align:center;vertical-align:middle;background:#fff}
+  .single-tbl input,.single-tbl select{min-height:46px !important;font-size:16px !important;padding:6px 8px !important}
+  .single-tbl select{max-width:200px}
+  .single-tbl .money-cell{text-align:right;font-weight:800;white-space:nowrap}
+  .money-inp{text-align:right !important}
+  #printSheet{display:none}
+  .pending-note{background:#FFF7D6;border:2px dashed #D8B84A;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:bold;line-height:1.6}
+  @media(max-width:640px){.modal-overlay{padding:6px}.modal-panel{width:99vw;max-height:98vh}.single-tbl{min-width:760px}}
+  @media print{.modal-overlay{display:none !important}}
+</style>
+</head>
+<!-- ==================== 第 3 張卡片（共 12 張）：店員4步驟小抄、KPI看板與凌越匯入區 ==================== -->
+<body>
+<div class="wrap">
+  <div class="top-bar no-print">
+    <h1>💰 明鎰漆料行｜現金點鈔與內外帳會計結算系統 <span style="font-size:15px;background:#5B7A96;border-radius:999px;padding:4px 12px;">v30 2026-12-29 銷退退款歸支出</span></h1>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="saveAndPrintCash()">🖨️ 寫入三本雲端帳本並印出</button>
+      <button class="btn btn-blue" onclick="saveCashOnly()">💾 僅寫入三本雲端帳本</button>
+    </div>
+  </div>
+
+  <div class="guide-banner no-print">
+    <b>📖 店員每日關帳 4 步驟小抄（照著做絕不漏帳）：</b><br>
+    ① 先把凌越資料貼進下方藍框按 <b>「✨ 一鍵分流三本帳」</b>（匯款會一筆一筆拆好，不合計） ➔ ② 支出按 <b>「＋ 新增支出」</b>跳視窗分步填 ➔ ③ 到每日現金表最上面右欄「🪙 數零錢點鈔在這裡填張數」，數抽屜鈔票硬幣填<b>張數</b> ➔ ④ 確認亮出<b>🟢 帳目完全吻合 (NT$0)</b>，填好<b>點鈔與覆盤當責人</b>再按綠色存檔列印（橫式一頁：上彙總、下匯款／支票單筆）！
+  </div>
+
+  <div class="pending-note no-print">🏠 現金連棟 v31：存檔歷史總表當天收入／今日銷貨／今日進貨正確帶入（舊列明細有金額合計 0 會自動補回、重存更新）；期別統一月份（1151229 自動轉 115/12）；明細單號改沖銷單號，銷貨沖銷／進貨沖銷標明，進貨加凌越進貨單號欄；點鈔面額 1000／2000 完整顯示不被擋。銷退退款現金歸支出區、收入只留正數。列印兩頁（第一頁彙總＋現金收入／支出單筆＋點鈔，第二頁匯款／支票單筆）；進貨付款現金進支出區、匯款進匯出清單、支票標付出（負數自動轉正、重貼不重複）；支出封存後重整不復活（封存以最後一列為準，舊裝置舊資料不會把封存蓋回來）；進貨發票不列帳務，狀態只分「有通知未收到／已收到」打勾，旁邊自動加註收到的人跟時間到分。沿用連棟同步：支出／匯款單筆／月結發票／支票同步到明鎰總倉庫「操作紀錄」；照片大圖只存本機不進總倉庫。原雲端總表同步保留雙寫過渡。<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>身分 <select id="cashIdentity" onchange="cashSetIdentity(this.value)" style="width:auto;min-height:44px"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></label><button class="btn btn-blue" type="button" onclick="cashSyncFromWarehouse(true)">🔄 立即同步總倉庫</button><span id="cashSyncStatus">⏳ 總倉庫同步準備中…</span></div>
+<div id="cashDeliveryLock" style="display:none;margin-top:8px">🚚 配送身分不顯示現金明細。現金帳務請由老闆king／門市後勤查看。</div></div>
+  <div class="kpi-row no-print">
+    <div class="kpi-card">
+      <div class="lbl">📈 今日銷貨總額</div>
+      <div class="val" id="kpiTodaySales">NT$0</div>
+    </div>
+    <div class="kpi-card" style="background:#f0fdf4; border-color:#16a34a;">
+      <div class="lbl">📊 本月累計銷貨 (1號起算)</div>
+      <div class="val" id="kpiMonthSales">NT$0</div><div id="monthSalesNote" style="font-size:13px;font-weight:bold;color:#5B7A96">舊邏輯：本機紀錄加總（貼凌越後直接覆蓋）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="lbl">📦 今日進貨總額</div>
+      <div class="val" id="kpiTodayPurchase">NT$0</div>
+    </div>
+    <div class="kpi-card" style="background:#eff6ff; border-color:#2563eb;">
+      <div class="lbl">🏗️ 本月累計進貨 (1號起算)</div>
+      <div class="val" id="kpiMonthPurchase">NT$0</div><div id="monthPurchNote" style="font-size:13px;font-weight:bold;color:#5B7A96">舊邏輯：本機紀錄加總（貼凌越後直接覆蓋）</div>
+    </div>
+    <div class="kpi-card" style="background:#dcfce7; border-color:#16a34a;">
+      <div class="lbl">💵 今日已沖帳收現（進現金／零用金）</div>
+      <div class="val" id="kpiCashOffset">NT$0</div>
+    </div>
+    <div class="kpi-card" style="background:#fef9c3; border-color:#ca8a04;">
+      <div class="lbl">🏦 今日已沖帳匯款（不進現金）</div>
+      <div class="val" id="kpiRemitOffset">NT$0</div>
+    </div>
+    <div class="kpi-card" style="background:#fdf4ff; border-color:#a21caf;">
+      <div class="lbl">🧾 今日已沖帳支票（不進抽屜現金）</div>
+      <div class="val" id="kpiChequeOffset">NT$0</div>
+    </div>
+  </div>
+
+  <div class="iso-bar no-print">
+    <div>
+      <label>📅 結算日期 (點選民國年曆)</label>
+      <input type="text" id="cashDate" class="manual-yellow date-picker-input" readonly onclick="openCalendar(this)">
+    </div>
+    <div>
+      <label>📈 今日銷貨總額 (未稅)</label>
+      <input type="text" inputmode="numeric" class="money-inp" id="inSalesToday" placeholder="0" oninput="recalcAll()">
+    </div>
+    <div>
+      <label>📦 今日進貨總額 (未稅)</label>
+      <input type="text" inputmode="numeric" class="money-inp" id="inPurchaseToday" placeholder="0" oninput="recalcAll()">
+    </div>
+    <div>
+      <label>👤 關帳點鈔當責 (必填鎖)</label>
+      <select id="cashOwner1" class="manual-yellow"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select>
+    </div>
+    <div>
+      <label>🤝 複核覆盤當責 (必填鎖)</label>
+      <select id="cashOwner2" class="manual-yellow"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select>
+    </div>
+  </div>
+
+  <div class="no-print" style="background:#f8fafc; border:2px dashed #2563eb; padding:12px; border-radius:10px; margin-bottom:14px;">
+    <div style="font-weight:bold; margin-bottom:6px;">⚡ 凌越唯讀資料貼上區（進貨／銷貨只做統計；現金只抓「今日已沖帳－現金」；匯款／支票抓「今日已沖帳－匯款／支票」填各自欄，不進抽屜現金）：</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <textarea id="pasteLingyue" style="height:64px; flex:1; min-width:260px;" placeholder="貼上抓現金 v12.3 剪貼簿：第一行結算日期自動對齊；匯款逐筆拆單（可帶 期別 115/10 折讓 90 末五碼 12345）；銷貨/進貨做統計，現金/匯款/支票分流"></textarea>
+      <button type="button" class="btn btn-blue" onclick="parseLingyueText()">✨ 一鍵分流三本帳</button>
+    </div>
+    <div class="statline" id="offsetStats"><span class="stat">今日已沖帳收現 $0</span><span class="stat">今日已沖帳匯款 $0（不進現金）</span><span class="stat">今日已沖帳支票 $0（不進抽屜現金）</span></div>
+  </div>
+
+
+  <div class="wizard no-print" id="expenseEntry">
+    <h2>🧾 今日支出（防呆登記）</h2>
+    <div class="hint">點大按鈕跳視窗，一步一步填；沒填完不能確定。沒憑證不用拍照，改印經手人證明簽名；有憑證 NT$100 以上要拍照。</div>
+    <button type="button" class="btn btn-green" style="width:100%;font-size:22px" onclick="openExpenseModal()">＋ 新增支出（彈跳防呆視窗）</button>
+    <div class="statline" id="expenseStats"></div>
+    <div id="expenseTodayList" style="margin-top:12px"></div>
+  </div>
+
+  <div class="modal-overlay no-print" id="expenseModal" onclick="if(event.target===this)closeExpenseModal()">
+   <div class="modal-panel">
+    <div class="wizard" id="expenseWizard">
+    <div class="modal-head"><h2>🧾 新增支出（分步防呆）</h2><button type="button" class="btn btn-gray" onclick="closeExpenseModal()">✕ 關閉</button></div>
+    <div class="hint"><span class="step-tag">1 類別</span><span class="step-tag">2 對象／金額</span><span class="step-tag">3 憑證</span><span class="step-tag">4 經手／覆盤</span><br>下拉選，只有金額／發票號碼手打。郵局購票證明歸「郵電費」；燃料稅／牌照稅歸「稅捐」，要填年份期別＋車號。</div>
+    <div class="wiz-grid">
+      <div><label>1 支出類別（記帳士科目）</label><select id="expCat" onchange="expStep()"><option value="">請選擇</option><option>運費</option><option>油錢</option><option>餐費</option><option>文具</option><option>修繕</option><option>水電</option><option>電話</option><option>郵電費</option><option>保險費</option><option>廣告費</option><option>勞務費</option><option>員工</option><option>員工-勞健保</option><option>員工-交際費</option><option>稅捐</option><option>進貨貨款</option><option>銷退退款</option><option>雜支</option><option>其他</option></select><div class="cat-hint" id="expCatHint"></div></div>
+      <div><label>2 對象</label><input id="expPayee" placeholder="店家／收款人" disabled oninput="expStep()"></div>
+      <div><label>原因／摘要</label><input id="expReason" placeholder="為什麼花這筆（例：交際費、郵局購票、燃料稅）" disabled oninput="expStep()"></div>
+      <div><label>3 金額（實際付含稅，對抽屜；打純數字自動逗點）</label><input id="expAmount" type="text" inputmode="numeric" class="money-inp" placeholder="0" disabled oninput="expStep()"></div>
+      <div id="expPeriodWrap" style="display:none"><label>年份／期別（固定費用必填）</label><input id="expPeriod" placeholder="例：115年、115/12、115年第1期" oninput="expStep()"></div>
+      <div id="expCarWrap" style="display:none"><label>車號（稅捐／車輛費用）</label><input id="expCarNo" placeholder="例：ABC-1234" oninput="expStep()"></div>
+      <div><label>憑證流水號</label><input id="expSerial" readonly></div>
+      <div class="full checkline">
+        <label><input type="checkbox" id="expHasVoucher" disabled onchange="expStep()"> 有憑證</label>
+        <label><input type="checkbox" id="expHasInvoice" disabled onchange="expStep()"> 有發票</label>
+        <span id="expPhotoHint"></span>
+      </div>
+      <div><label>憑證種類</label><select id="expVoucherType" disabled onchange="expStep()"><option value="">請選擇</option><option>收據</option><option>發票</option><option>繳費單</option><option>其他憑證</option></select></div>
+      <div><label>發票號碼</label><input id="expInvoiceNo" placeholder="勾有發票必填" disabled oninput="expStep()"></div>
+      <div><label id="expPhotoLabel">拍照憑證</label><input id="expPhoto" type="file" accept="image/*" capture="environment" disabled onchange="previewExpensePhoto(this)"></div>
+      <div><label>沒憑證原因</label><select id="expNoVoucherWhy" disabled onchange="expStep()"><option value="">請選擇</option><option>店家未提供憑證</option><option>憑證遺失</option><option>憑證記載不明</option><option>其他特殊情形</option></select></div>
+      <div><label>經手人</label><select id="expHandler" disabled onchange="expStep()"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div><label>覆盤人（不可跟經手人同一人）</label><select id="expReviewer" disabled onchange="expStep()"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div class="full checkline" id="expProofSignedWrap" style="display:none"><label><input type="checkbox" id="expProofSigned" onchange="expStep()"> 已列印經手人支出證明，經手人＋覆盤人已簽名</label></div>
+      <div class="full missing-box" id="expMissing">先選支出類別。</div>
+      <div class="full"><button type="button" class="btn btn-blue" id="expProofBtn" style="width:100%;display:none" onclick="printHandlerProof()">列印經手人支出證明單（簽名）</button></div>
+      <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;padding:10px 0"><button type="button" class="btn btn-gray" style="flex:1" onclick="closeExpenseModal()">取消</button><button type="button" class="btn btn-green" id="expAddBtn" style="flex:2" disabled onclick="addExpense()">確定，加入今日支出</button></div>
+    </div>
+    <div id="expPhotoPreview" style="margin-top:12px"></div>
+    </div>
+   </div>
+  </div>
+
+
+  <div class="modal-overlay no-print" id="expenseEditModal" onclick="if(event.target===this)closeExpenseEdit()">
+   <div class="modal-panel">
+    <div class="wizard">
+    <div class="modal-head"><h2>✏️ 編輯支出（改過留痕）</h2><button type="button" class="btn btn-gray" onclick="closeExpenseEdit()">✕ 關閉</button></div>
+    <div class="hint">金額用實際付含稅，對抽屜，不改未稅。儲存會記錄舊值／新值／誰改／時間，同步總倉庫操作紀錄，清單顯示「已修改」可看歷史。</div>
+    <div class="wiz-grid">
+      <div><label>流水號</label><input id="editSerial" readonly></div>
+      <div><label>誰修改</label><select id="editBy"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div><label>支出類別</label><select id="editCat"><option>運費</option><option>油錢</option><option>餐費</option><option>文具</option><option>修繕</option><option>水電</option><option>電話</option><option>郵電費</option><option>保險費</option><option>廣告費</option><option>勞務費</option><option>員工</option><option>員工-勞健保</option><option>員工-交際費</option><option>稅捐</option><option>進貨貨款</option><option>銷退退款</option><option>雜支</option><option>其他</option></select></div>
+      <div><label>對象</label><input id="editPayee"></div>
+      <div><label>原因／摘要</label><input id="editReason"></div>
+      <div><label>年份／期別</label><input id="editPeriod"></div>
+      <div><label>車號</label><input id="editCarNo"></div>
+      <div><label>金額（實際付含稅）</label><input id="editAmount" type="text" inputmode="numeric" class="money-inp"></div>
+      <div class="full checkline"><label><input type="checkbox" id="editHasVoucher"> 有憑證</label><label><input type="checkbox" id="editHasInvoice"> 有發票</label></div>
+      <div><label>憑證種類</label><select id="editVoucherType"><option value="">請選擇</option><option>收據</option><option>發票</option><option>繳費單</option><option>其他憑證</option></select></div>
+      <div><label>發票號碼</label><input id="editInvoiceNo"></div>
+      <div><label>沒憑證原因</label><select id="editNoVoucherWhy"><option value="">請選擇</option><option>店家未提供憑證</option><option>憑證遺失</option><option>憑證記載不明</option><option>其他特殊情形</option></select></div>
+      <div><label>經手人</label><select id="editHandler"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div><label>覆盤人（不可跟經手人同一人）</label><select id="editReviewer"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;padding:10px 0"><button type="button" class="btn btn-gray" style="flex:1" onclick="closeExpenseEdit()">取消</button><button type="button" class="btn btn-green" style="flex:2" onclick="saveExpenseEdit()">儲存修改（留痕）</button></div>
+    </div>
+    </div>
+   </div>
+  </div>
+  <div class="wizard no-print">
+    <h2>🏦 銀行匯款單筆（不進現金／零用金，逐筆留痕不合計）</h2>
+    <div class="hint">凌越貼上會一筆一筆拆進下方清單；每一筆在清單裡補末五碼／當責／期別／折讓／已對到帳。只記末五碼，完整銀行帳號絕不存、不印。手動補登也是一次一筆。</div>
+    <div class="wiz-grid">
+      <div><label>匯款日</label><input id="bankDate" placeholder="115/12/28"></div>
+      <div><label>收款單號</label><input id="bankDocNo" placeholder="例：011512280006"></div>
+      <div><label>匯入／匯出</label><select id="bankDir"><option value="">請選擇</option><option>匯入</option><option>匯出</option></select></div>
+      <div><label>對象（誰）</label><input id="bankParty" placeholder="客戶／廠商"></div>
+      <div><label>期別</label><input id="bankPeriod" placeholder="例：115/10"></div>
+      <div><label>金額（打純數字）</label><input id="bankAmount" type="text" inputmode="numeric" class="money-inp" placeholder="0"></div>
+      <div><label>折讓（凌越沖銷明細「折讓金額」，沒有填 0）</label><input id="bankDiscount" type="text" inputmode="numeric" class="money-inp" placeholder="0"></div>
+      <div><label>原因／摘要</label><input id="bankReason" placeholder="匯款原因"></div>
+      <div><label>末五碼（只填 5 碼）</label><input id="bankLast5" maxlength="5" inputmode="numeric" placeholder="12345"></div>
+      <div><label>當責</label><select id="bankHandler"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div class="checkline"><label><input type="checkbox" id="bankMatched"> 已對到帳</label></div>
+      <div class="full"><button type="button" class="btn btn-blue" style="width:100%" onclick="addBank()">加入這一筆匯款</button></div>
+    </div>
+    <div class="statline" id="bankStats"></div>
+    <div class="edge-scroll-box" style="overflow-x:auto;margin-top:12px"><div id="bankListWrap"></div></div>
+  </div>
+
+  <div class="wizard no-print">
+    <h2>🧾 支票單筆（不進抽屜現金）</h2>
+    <div class="hint">凌越「今日已沖帳－支票」逐筆進清單；手動收到支票也一筆一筆補。支票到期／保管接第四棟支票夾。</div>
+    <div class="wiz-grid">
+      <div><label>支票單號</label><input id="chequeDocNo" placeholder="單號"></div>
+      <div><label>對象（誰）</label><input id="chequeParty" placeholder="客戶"></div>
+      <div><label>金額（打純數字）</label><input id="chequeAmount" type="text" inputmode="numeric" class="money-inp" placeholder="0"></div>
+      <div><label>當責</label><select id="chequeHandler"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div class="full"><button type="button" class="btn btn-blue" style="width:100%" onclick="addChequeManual()">加入這一筆支票</button></div>
+    </div>
+    <div class="statline" id="chequeStats"><span class="stat">今日支票 NT$0（0筆，不進抽屜現金）</span></div>
+    <div class="edge-scroll-box" style="overflow-x:auto;margin-top:12px"><div id="chequeList"></div></div>
+  </div>
+
+  <div class="wizard no-print">
+    <h2>📬 月結廠商發票（月初寄來，不算當場支出）</h2>
+    <div class="hint">進貨發票不列帳務，只管通知與收到：狀態只分「有通知未收到／已收到」，打勾就是已收到，旁邊自動加註收到的人跟時間到分。未稅／完稅任一格打數字，另一格自動算，稅金自動拆（5%），只顯示核對、不進帳務合計。有通知未收到不強制照片；已收到不管金額一律上傳發票照片。真正付款時，再登記匯款或現金支出（支出用實際付含稅）。</div>
+    <div class="wiz-grid">
+      <div><label>廠商</label><input id="monthVendor" placeholder="廠商名稱（例：三葉造漆）"></div>
+      <div><label>發票月份／期別</label><input id="monthPeriod" placeholder="115/12"></div>
+      <div><label>原因／摘要</label><input id="monthReason" placeholder="月結原因"></div>
+      <div><label>發票日期（轉盤選或手 KEY 民國年月日）</label><input id="monthInvoiceDate" type="date"></div>
+      <div><label>發票號碼</label><input id="monthInvoiceNo" placeholder="例：HF57029738"></div>
+      <div><label>凌越進貨單號</label><input id="monthLyNo" placeholder="月底核對用"></div>
+      <div><label>未稅金額（打這格自動算完稅）</label><input id="monthNet" type="text" inputmode="numeric" class="money-inp" placeholder="0" oninput="monthCalc('net')"></div>
+      <div><label>稅金（自動拆）</label><input id="monthTax" type="text" class="money-inp" placeholder="0" readonly></div>
+      <div><label>完稅總金額（打這格自動算未稅）</label><input id="monthAmount" type="text" inputmode="numeric" class="money-inp" placeholder="0" oninput="monthCalc('gross')"></div>
+      <div><label>已收到（打勾）</label><label style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;min-height:48px"><input id="monthReceivedCheck" type="checkbox" style="width:30px;height:30px"> ✅ 已收到</label><div class="hint">不打勾＝有通知未收到；打勾自動加註收到人與時間到分。</div></div>
+      <div><label>收到人（打勾時選）</label><select id="monthReceivedBy"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div><label>當責</label><select id="monthHandler"><option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option></select></div>
+      <div><label>發票照片（已收到一律上傳）</label><input id="monthPhoto" type="file" accept="image/*" capture="environment" onchange="previewMonthlyPhoto(this)"></div>
+      <div class="full"><button type="button" class="btn btn-blue" style="width:100%" onclick="addMonthlyInvoice()">加入月結發票清單</button></div>
+    </div>
+    <div id="monthPhotoPreview" style="margin-top:12px"></div>
+    <div class="statline" id="monthStats"></div>
+    <div class="edge-scroll-box" style="overflow-x:auto;margin-top:12px"><div id="monthListWrap"></div></div>
+  </div>
+  <div class="tabs no-print">
+    <button type="button" class="tab-btn active" id="tab-cash" onclick="switchAccTab('cash')">1. 💰 每日現金收支與點鈔表</button>
+    <button type="button" class="tab-btn" id="tab-inner" onclick="switchAccTab('inner')">2. 📒 內帳流水帳 (真實收支/月結)</button>
+    <button type="button" class="tab-btn" id="tab-outer" onclick="switchAccTab('outer')">3. 🧾 外帳記帳士報表 (發票稅額)</button>
+  </div>
+<!-- ==================== 第 4 張卡片（共 12 張）：分頁一（每日現金收支與點鈔結算表） ==================== -->
+  <div class="sheet-paper" id="view-cash">
+    <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:10px;">
+      明鎰漆料行 － <span id="paperTitleDate">115年 12月 09日 星期三</span> 每日現金結算表
+    </div>
+    <div class="three-col screen-cash-detail">
+      <div>
+        <table class="cash-tbl">
+          <thead><tr><th colspan="3">收入（今日已沖帳實收現金）</th></tr><tr><th style="width:38%;">銷貨沖銷單號</th><th style="width:34%;">客戶</th><th style="width:28%;">金額</th></tr></thead>
+          <tbody id="inRows"></tbody>
+          <tfoot>
+            <tr><th colspan="2">收入合計</th><th id="inSumCell" style="text-align:right; background:#dcfce7; color:#000;">NT$0</th></tr>
+          </tfoot>
+        </table>
+        <button type="button" class="btn-gray no-print" style="margin-top:6px; width:100%;" onclick="addCashRow('inRows')">+ 多加一行收入</button>
+      </div>
+
+      <div>
+        <table class="cash-tbl">
+          <thead><tr><th colspan="4">支出（抽屜支付現金）</th></tr><tr><th style="width:24%;">進貨沖銷單號</th><th style="width:26%;">對象</th><th style="width:28%;">用途／原因</th><th style="width:22%;">金額</th></tr></thead>
+          <tbody id="outRows"></tbody>
+          <tfoot>
+            <tr><th>支出合計</th><th id="outSumCell" style="text-align:right; background:#fee2e2; color:#000;">NT$0</th></tr>
+          </tfoot>
+        </table>
+        <button type="button" class="btn-gray no-print" style="margin-top:6px; width:100%;" onclick="addCashRow('outRows')">+ 多加一行支出</button>
+      </div>
+
+      <div class="denom-col">
+        <div class="denom-title">🪙 數零錢點鈔在這裡填張數</div>
+        <div class="denom-hint">硬幣 1／5／10／50 元在最上面四格，填幾個就打幾個；鈔票填張數，小計自動算。</div>
+        <table class="cash-tbl denom-tbl">
+          <thead><tr><th style="width:34%;">面額</th><th style="width:30%;">張數／個數</th><th style="width:36%;">小計</th></tr></thead>
+          <tbody id="denomRows"></tbody>
+          <tfoot>
+            <tr><th colspan="2">實算點鈔合計</th><th id="actualSumCell" style="text-align:right; background:#fef08a; color:#000;">NT$0</th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="sum-box screen-cash-detail">
+      <div class="sum-grid">
+        <div class="sum-cell" style="background:#fffbeb;">
+          <div class="t">零用金／現金前一天結餘（第7格帶入／可改）</div>
+          <input type="text" inputmode="numeric" class="money-inp" id="prevBalance" style="text-align:center; font-size:20px; margin-top:4px; background:#fef08a;" value="0" oninput="recalcAll()">
+        </div>
+        <div class="sum-cell">
+          <div class="t">＋ 今日已沖帳收現（零用金＝現金）</div>
+          <div class="n" id="boxInTotal">NT$0</div>
+        </div>
+        <div class="sum-cell">
+          <div class="t">－ 當天零用金／現金支出</div>
+          <div class="n" id="boxOutTotal">NT$0</div>
+        </div>
+        <div class="sum-cell" style="background:#eff6ff;">
+          <div class="t">＝ 帳面應收金額（零用金＝現金）</div>
+          <div class="n" id="boxExpected">NT$0</div>
+        </div>
+      </div>
+      <div class="diff-banner st-ok" id="diffBanner">
+        🟢 帳目完全吻合！實算金額：$0 ｜ 短溢差額：$0
+      </div>
+    </div>
+
+    <div class="screen-cash-detail" style="display:flex; justify-content:space-between; margin-top:14px; font-weight:bold; font-size:16px;">
+      <div>👤 關帳點鈔當責：<span id="printOwner1">未填寫</span></div>
+      <div>🤝 複核覆盤當責：<span id="printOwner2">未填寫</span></div>
+      <div>🕒 關帳時間：<span id="printSaveTime">—</span></div>
+    </div>
+    <div class="print-preview-wrap">
+      <div class="print-preview-title no-print">🖨️ 列印預覽（填完上面再看這裡，列印就是這一張）</div>
+      <div id="printSheet"></div>
+    </div>
+  </div>
+<!-- ==================== 第 5 張卡片（共 12 張）：分頁二(內帳)、分頁三(外帳)與雲端總表 ==================== -->
+  <div class="sheet-paper" id="view-inner" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div style="font-size:21px; font-weight:bold;">📒 內帳流水帳明細（老闆真實營運：現金＋月結未清）</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-gray" onclick="addInnerRow()">+ 新增一筆內帳</button>
+        <button type="button" class="btn-gray" style="background:#dcfce7;" onclick="exportSubTableXls('inner')">⬇️ 匯出今日內帳 (.xls)</button>
+      </div>
+    </div>
+    <div class="edge-scroll-box" style="overflow-x:auto;">
+      <table class="cash-tbl">
+        <thead>
+          <tr>
+            <th>單據編號</th><th>類別</th><th>對象/客戶</th><th>摘要說明</th><th>未稅金額</th>
+            <th>稅額</th><th>含稅總額</th><th>已沖帳總額</th><th>未清月結</th><th>發票號碼</th><th class="no-print">刪</th>
+          </tr>
+        </thead>
+        <tbody id="innerRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sheet-paper" id="view-outer" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div style="font-size:21px; font-weight:bold;">🧾 外帳記帳士報表（符合稅務原則：僅列有發票憑證）</div>
+      <button type="button" class="btn-gray" style="background:#dbeafe;" onclick="exportSubTableXls('outer')">⬇️ 匯出外帳給記帳士 (.xls)</button>
+    </div>
+    <div class="edge-scroll-box" style="overflow-x:auto;">
+      <table class="cash-tbl">
+        <thead>
+          <tr>
+            <th>憑證字軌/發票號碼</th><th>買受人/客戶簡稱</th><th>課稅別</th>
+            <th>銷售額 (未稅)</th><th>營業稅額 (5%)</th><th>含稅總計</th><th>對應單據編號</th>
+          </tr>
+        </thead>
+        <tbody id="outerRows"></tbody>
+        <tfoot>
+          <tr style="background:#fef08a; font-weight:bold;">
+            <th colspan="3">外帳發票合計</th>
+            <th id="outerNetSum" style="text-align:right;">NT$0</th>
+            <th id="outerTaxSum" style="text-align:right;">NT$0</th>
+            <th id="outerGrossSum" style="text-align:right;">NT$0</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="log-wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="font-size:20px; font-weight:bold;">📊 每日現金與銷進貨雲端歷史總表（共 <span id="cashLogCount">0</span> 筆）</div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-gray" id="toggleArchivedBtn" onclick="toggleArchived()">📦 看封存</button><button type="button" class="btn btn-gray" style="background:#dcfce7; border-color:#16a34a;" onclick="downloadCashXls()">⬇️ 匯出歷史總表 (.xls)</button></span>
+    </div>
+    <div id="cloudStatus" style="margin-top:6px; font-size:15px; font-weight:bold; color:#0369a1;">🔄 準備連線至 Google 試算表雲端保險箱...</div>
+    <div class="edge-scroll-box" id="logScrollBox" style="overflow:auto;max-height:72vh;"><table class="log-tbl" id="cashLogTable"><colgroup id="cashColGroup"><col><col><col><col><col><col><col><col><col><col><col><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th>1.帳務對齊狀態</th><th>2.結算日期</th><th>3.關帳時間</th><th>4.前一天結餘</th><th>5.當天收入</th>
+          <th>6.當天支出</th><th>7.結餘（應收金額）</th><th>8.實算金額</th><th>9.短溢差額</th>
+          <th>10.今日銷貨</th><th>11.今日進貨</th><th>12.點鈔當責</th><th>13.覆盤當責</th><th class="no-print">操作</th>
+        </tr>
+      </thead>
+      <tbody id="cashLogBody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="calPopup"></div>
+<script>
+// ==================== 第 6 張卡片（共 12 張）：系統啟動初始化與三大帳本頁籤切換 ====================
+var CASH_API_URL = "https://script.google.com/macros/s/AKfycbzf8qbpWjEVJOMhj0do1N9RaJbbD7bmUqi8nniXCS3sSyhVr48mN_p4ieESJshPeqR3fg/exec";
+var DENOMS = new Array(1, 5, 10, 50, 100, 200, 500, 1000, 2000);
+var cashLogs = [];
+/* v24 本月累計：凌越 MONTH_SALES/MONTH_PURCH 貼上直接覆蓋並存本機，recalcAll 不再用舊加總蓋回去 */
+var lyMonthOverride = (function(){ try { return JSON.parse(localStorage.getItem('my_cash_month_override_v1') || 'null'); } catch(e){ return null; } })();
+function saveLyMonthOverride(sales, purch, dateStr){
+  var ym = String(dateStr || '').slice(0, 6);
+  var prev = (lyMonthOverride && lyMonthOverride.ym === ym) ? lyMonthOverride : {};
+  lyMonthOverride = { ym: ym, sales: (sales === null || sales === undefined) ? (prev.sales !== undefined ? prev.sales : null) : sales,
+                      purch: (purch === null || purch === undefined) ? (prev.purch !== undefined ? prev.purch : null) : purch,
+                      at: new Date().toISOString() };
+  try { localStorage.setItem('my_cash_month_override_v1', JSON.stringify(lyMonthOverride)); } catch(e){}
+}
+var pendingDateLocks = {};
+var showArchived = false;
+function getLocalMap(key) { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) { return {}; } }
+function setLocalMap(key, obj) { localStorage.setItem(key, JSON.stringify(obj)); }
+
+function escHtml(v){ return String(v===undefined||v===null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function moneyVal(v){ if(v&&typeof v==='object') v=v.value; return Math.round(parseFloat(String(v===undefined||v===null?'':v).replace(/[^0-9.\-]/g,''))||0); }
+function commaNum(n){ var num=Math.round(Number(n)||0); return (num<0?'-':'')+Math.abs(num).toLocaleString('en-US'); }
+function formatMoneyInput(el){ if(!el) return; var raw=String(el.value||'').replace(/[^0-9\-]/g,''); if(raw===''||raw==='-'){ el.value=raw; return; } el.value=commaNum(parseInt(raw,10)||0); }
+function attachMoneyFormatting(root){
+  var els=(root||document).querySelectorAll ? (root||document).querySelectorAll('.money-inp') : [];
+  for(var i=0;i<els.length;i++){ (function(el){ if(el.dataset.moneyDone) return; el.dataset.moneyDone='1';
+    el.addEventListener('input',function(){ formatMoneyInput(el); });
+    el.addEventListener('blur',function(){ formatMoneyInput(el); });
+  })(els[i]); }
+}
+function normalizeCat(cat){ cat=String(cat||'').trim(); if(cat==='稅費') return '稅捐'; return cat; }
+function safeParseList(key){ try{ var v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function splitPartyDoc(party, docNo){
+  party=String(party||'').trim(); docNo=String(docNo||'').trim();
+  if(!docNo){ var m=party.match(/^(.*?)\s*\(([A-Za-z0-9\-]{6,})\)\s*$/); if(m){ party=m[1].trim(); docNo=m[2]; } }
+  return {party:party, docNo:docNo};
+}
+
+function normalizePeriodMonth(v){ var t=String(v||'').trim(); if(!t) return ''; var m=t.match(/^(\d{3})(\d{2})(\d{2})$/); if(m) return m[1]+'/'+m[2]; m=t.match(/^(\d{3})(\d{2})$/); if(m) return m[1]+'/'+m[2]; m=t.match(/^(\d{3})[\/\-](\d{1,2})(?:[\/\-]\d{1,2})?$/); if(m) return m[1]+'/'+('0'+m[2]).slice(-2); m=t.match(/^(20\d{2})[\/\-](\d{1,2})(?:[\/\-]\d{1,2})?$/); if(m) return (parseInt(m[1],10)-1911)+'/'+('0'+m[2]).slice(-2); return t; }
+function cashDetailSum(note,tag){ var t=String(note||''); var a=t.indexOf('【'+tag+'】'); if(a<0) return 0; var seg=t.slice(a+3); var b=seg.indexOf('｜'); if(b>=0) seg=seg.slice(0,b); if(seg.trim()==='無') return 0; var total=0; seg.split('、').forEach(function(it){ var mm=it.match(/:\s*(-?[\d,]+(?:\.\d+)?)\s*$/); if(mm) total+=moneyVal(mm[1]); }); return total; }
+function repairCashLog(r){ if(!r) return r; r.dateStr=String(r.dateStr||'').trim();
+  if(r.inTotal===undefined||r.inTotal===null||r.inTotal==='') r.inTotal=r.income!==undefined?r.income:(r['當天收入']!==undefined?r['當天收入']:'0');
+  if(r.outTotal===undefined||r.outTotal===null||r.outTotal==='') r.outTotal=r.expense!==undefined?r.expense:(r['當天支出']!==undefined?r['當天支出']:'0');
+  if(r.salesToday===undefined||r.salesToday===null||r.salesToday==='') r.salesToday=r.sales!==undefined?r.sales:(r['今日銷貨']!==undefined?r['今日銷貨']:'0');
+  if(r.purchaseToday===undefined||r.purchaseToday===null||r.purchaseToday==='') r.purchaseToday=r.purchase!==undefined?r.purchase:(r['今日進貨']!==undefined?r['今日進貨']:'0');
+  var inD=cashDetailSum(r.detailNote,'收'), outD=cashDetailSum(r.detailNote,'支');
+  if(moneyVal(r.inTotal)===0&&inD>0) r.inTotal=String(inD);
+  if(moneyVal(r.outTotal)===0&&outD>0) r.outTotal=String(outD);
+  return r; }
+function normalizeExpense(x){ x=x||{}; x.cat=normalizeCat(x.cat); x.amount=Math.abs(moneyVal(x.amount)); x.source=x.source||''; x.docNo=x.docNo||''; x.period=normalizePeriodMonth(x.period||''); x.carNo=x.carNo||''; x.reason=x.reason||''; x.proofSigned=!!x.proofSigned; x.archived=!!x.archived; if(!Array.isArray(x.history))x.history=[]; x.edited=x.history.some(function(h){return h&&h.action==='編輯';}); return x; }
+function normalizeBank(x){ x=x||{}; var sd=splitPartyDoc(x.party,x.docNo); x.party=sd.party; x.docNo=sd.docNo; x.amount=moneyVal(x.amount); x.discount=moneyVal(x.discount); x.period=normalizePeriodMonth(x.period||''); /* v31 期別統一月份，1151229 轉 115/12 */ x.last5=String(x.last5||'').replace(/\D/g,'').slice(-5); x.handler=x.handler||''; x.matched=!!x.matched; x.dir=x.dir||'匯入'; x.dateStr=x.dateStr||''; x.remitDate=x.remitDate||x.dateStr; x.reason=x.reason||''; x.archived=!!x.archived; return x; }
+function normalizeMonthly(x){ x=x||{}; var gross=moneyVal(x.amount!==undefined?x.amount:x.gross); var net=x.net!==undefined&&x.net!==''?moneyVal(x.net):Math.round(gross/1.05); if(gross&&!net) net=Math.round(gross/1.05); if(net&&!gross) gross=Math.round(net*1.05); x.amount=gross; x.gross=gross; x.net=net; x.tax=gross-net; x.period=normalizePeriodMonth(x.period||''); x.lyNo=x.lyNo||''; x.invoiceDate=x.invoiceDate||''; x.reason=x.reason||''; x.photoName=x.photoName||''; x.photoData=x.photoData||'';
+  /* v27 進貨發票不列帳務：狀態只分有通知未收到／已收到，移除未付已付 */
+  if(x.status==='已付款'||x.status==='已收到')x.status='已收到'; else x.status='有通知未收到';
+  delete x.payStatus;
+  x.receivedDate=x.receivedDate||''; x.receivedBy=x.receivedBy||''; x.receivedAt=x.receivedAt||'';
+  if(x.status==='已收到'&&!x.receivedBy&&x.handler)x.receivedBy=x.handler;
+  if(x.status==='已收到'&&!x.receivedAt&&x.receivedDate)x.receivedAt=x.receivedDate;
+  if(!Array.isArray(x.history))x.history=[];
+  return x; }
+function nowStampMinute(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return (d.getFullYear()-1911)+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function normalizeCheque(x){ x=x||{}; var sd=splitPartyDoc(x.party,x.docNo); x.party=sd.party; x.docNo=sd.docNo; x.amount=Math.abs(moneyVal(x.amount)); x.handler=x.handler||''; x.dateStr=x.dateStr||''; x.dir=x.dir||'收到'; x.reason=x.reason||''; x.source=x.source||''; x.archived=!!x.archived; return x; }
+var PEOPLE_OPTS='<option value="">請選擇</option><option>👑 老闆king 張明豐</option><option>👩‍💻 門市後勤 張宇澄</option><option>🚚 配送單位 張偉德</option>';
+function peopleSelect(val, onchange){ var h='<select onchange="'+onchange+'">'; var people=['','👑 老闆king 張明豐','👩‍💻 門市後勤 張宇澄','🚚 配送單位 張偉德']; for(var i=0;i<people.length;i++){ h+='<option value="'+escHtml(people[i])+'"'+(people[i]===val?' selected':'')+'>'+(people[i]||'請選擇')+'</option>'; } return h+'</select>'; }
+
+function askOperator(actionLabel) {
+  var last = localStorage.getItem('mingyi_operator_name') || document.getElementById('cashOwner1').value.trim();
+  var who = prompt(actionLabel + '\n請輸入是誰操作的（姓名）', last || '');
+  if (who === null) return '';
+  who = who.trim();
+  if (!who) { alert('沒有輸入是誰，沒有執行。'); return ''; }
+  localStorage.setItem('mingyi_operator_name', who);
+  return who;
+}
+function verifyAdminPassword() {
+  var key = 'mingyi_admin_password_v1';
+  var saved = localStorage.getItem(key);
+  if (!saved) {
+    var first = prompt('第一次使用：請設定 👑 老闆king 管理員密碼（只存在這台設備）');
+    if (!first) return false;
+    var again = prompt('請再輸入一次新密碼');
+    if (again !== first) { alert('兩次密碼不一樣，沒有設定。'); return false; }
+    localStorage.setItem(key, first); return true;
+  }
+  var input = prompt('請輸入 👑 老闆king 管理員密碼');
+  if (input !== saved) { alert('密碼不正確，沒有執行。'); return false; }
+  return true;
+}
+function toggleArchived() {
+  showArchived = !showArchived;
+  document.getElementById('toggleArchivedBtn').textContent = showArchived ? '📋 看正常總表' : '📦 看封存';
+  renderCashTable();
+}
+function textDisplayWidth(text) { var str=String(text||''),w=0; for(var i=0;i<str.length;i++) w+=(str.charCodeAt(i)>255?1:0.55); return w; }
+function fitCashColumns() {
+  var headers=new Array('1.帳務對齊狀態','2.結算日期','3.關帳時間','4.前一天結餘','5.當天收入','6.當天支出','7.結餘（應收金額）','8.實算金額','9.短溢差額','10.今日銷貨','11.今日進貨','12.點鈔當責','13.覆盤當責','操作');
+  var fields=new Array('status','dateStr','saveTime','prevBal','inTotal','outTotal','expected','actual','diff','salesToday','purchaseToday','owner1','owner2',null);
+  var widths=new Array(); for(var c=0;c<headers.length;c++) widths.push(Math.max(6,textDisplayWidth(headers[c])));
+  for(var r=0;r<cashLogs.length;r++){ if(!!cashLogs[r].archived!==showArchived) continue; for(var f=0;f<fields.length;f++){ if(fields[f]) widths[f]=Math.max(widths[f],textDisplayWidth(cashLogs[r][fields[f]])); } }
+  var group=document.getElementById('cashColGroup'); if(!group) return;
+  for(var i=0;i<group.children.length;i++) group.children[i].style.width=(Math.min(15,Math.ceil(widths[i]))+1.6)+'em';
+}
+
+
+var expenseList = safeParseList('my_cash_expenses').map(normalizeExpense);
+/* v27 封存墓碑：本機記住已封存的支出（syncId＋流水號），重整／同步讀回舊事件都不復活；還原才移除 */
+var EXP_TOMB_KEY='my_cash_archived_tombstones_v1';
+function expTombLoad(){try{var v=JSON.parse(localStorage.getItem(EXP_TOMB_KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+function expTombSave(m){try{localStorage.setItem(EXP_TOMB_KEY,JSON.stringify(m));}catch(e){}}
+function expTombAdd(x,by){var m=expTombLoad(),t={at:x.updatedAt||new Date().toISOString(),by:by||'',serial:x.serial||''};if(x.syncId)m['id:'+x.syncId]=t;if(x.serial)m['serial:'+x.serial]=t;expTombSave(m);}
+function expTombRemove(x){var m=expTombLoad();if(x.syncId)delete m['id:'+x.syncId];if(x.serial)delete m['serial:'+x.serial];expTombSave(m);}
+function expLastHistoryAt(x,action){var t=0;(x.history||[]).forEach(function(h){if(h&&h.action===action)t=Math.max(t,Date.parse(h.at||'')||0);});return t;}
+function applyExpenseTombstones(list){var m=expTombLoad();(list||[]).forEach(function(x){if(!x)return;var t=(x.syncId&&m['id:'+x.syncId])||(x.serial&&m['serial:'+x.serial]);if(!t)return;var tombAt=Date.parse(t.at||'')||0;if(expLastHistoryAt(x,'還原')>tombAt)return;if(!x.archived){x.archived=true;x.tombArchived=true;}});return list;}
+/* v25 支出去重＋v27 封存優先：同流水號或同 syncId 只留一筆；封存筆贏過舊使用中筆（除非使用中筆有更晚的還原留痕），金額只算一次 */
+function dedupeExpenses(list){
+  list=applyExpenseTombstones((list||[]).map(normalizeExpense));
+  var keepIdx={};
+  list.forEach(function(x,i){
+    var keys=[];
+    if(x.serial)keys.push('serial:'+x.serial);
+    if(x.syncId)keys.push('sync:'+x.syncId);
+    keys.forEach(function(k){
+      var prev=keepIdx[k];
+      if(prev===undefined){keepIdx[k]=i;return;}
+      var a=list[prev],b=x;
+      var ta=Date.parse(a.updatedAt||a.createdAt||'')||0,tb=Date.parse(b.updatedAt||b.createdAt||'')||0;
+      var winner;
+      if(!!a.archived!==!!b.archived){
+        var arch=a.archived?a:b, act=a.archived?b:a;
+        var archAt=Math.max(Date.parse(arch.updatedAt||'')||0,expLastHistoryAt(arch,'封存'));
+        var restoreAt=expLastHistoryAt(act,'還原');
+        winner=(restoreAt>archAt)?(a.archived?i:prev):(a.archived?prev:i);
+      }else winner=(tb>=ta)?i:prev;
+      var loser=(winner===i)?prev:i;
+      if(!list[loser].archived){list[loser].archived=true;list[loser].dupArchived=true;list[loser].mergedInto=list[winner].serial||list[winner].syncId||'';}
+      keepIdx[k]=winner;
+    });
+  });
+  return applyExpenseTombstones(list);
+}
+expenseList=dedupeExpenses(expenseList);
+try{localStorage.setItem('my_cash_expenses',JSON.stringify(expenseList));}catch(e){}
+var bankList = safeParseList('my_cash_bank').map(normalizeBank);
+var monthlyInvoiceList = safeParseList('my_cash_monthly_invoices').map(normalizeMonthly);
+var chequeListData = safeParseList('my_cash_cheques').map(normalizeCheque);
+function nextExpenseSerial() {
+  var d = document.getElementById('cashDate').value.replace(/\//g,'');
+  var maxNo=0; expenseList.forEach(function(x){ if(x.dateStr===document.getElementById('cashDate').value){ var m=String(x.serial||'').match(/-(\d+)$/); if(m)maxNo=Math.max(maxNo,parseInt(m[1],10)); } });
+  return '支-' + d + '-' + String(maxNo+1).padStart(3,'0');
+}
+function amountUpper(n) {
+  n = Math.round(Number(n)||0); var u='零壹貳參肆伍陸柒捌玖',s=new Array('','拾','佰','仟'),b=new Array('','萬','億'),r='',x=n,i=0;
+  if(!n) r='零';
+  while(x){var part=x%10000,t='';for(var j=0;j<4;j++){var digit=part%10;if(digit)t=u[digit]+s[j]+t;else if(t&&t.charAt(0)!=='零')t='零'+t;part=Math.floor(part/10);}if(t)r=t.replace(/零+$/,'')+b[i]+r;x=Math.floor(x/10000);i++;}
+  return '新臺幣'+r+'元整';
+}
+
+var pendingExpensePhoto='';
+function previewExpensePhoto(inp){
+  pendingExpensePhoto='';
+  if(!inp.files.length){document.getElementById('expPhotoPreview').innerHTML='';expStep();return;}
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var scale=Math.min(1,1000/Math.max(img.width,img.height));
+      var canvas=document.createElement('canvas');
+      canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      pendingExpensePhoto=canvas.toDataURL('image/jpeg',0.72);
+      document.getElementById('expPhotoPreview').innerHTML='<img src="'+pendingExpensePhoto+'" style="max-width:220px;border-radius:12px;border:2px solid #C4D0D8"><div style="font-weight:bold">照片已壓縮，加入支出時一起存檔</div>';
+      expStep();
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(inp.files[0]);
+}
+function openExpenseModal(){ document.getElementById('expenseModal').classList.add('open'); expStep(); setTimeout(function(){ document.getElementById('expCat').focus(); },50); }
+function closeExpenseModal(){ document.getElementById('expenseModal').classList.remove('open'); }
+var EXP_FIXED_CATS=['水電','電話','郵電費','保險費','稅捐','員工-勞健保'];
+function expStep() {
+  var cat=document.getElementById('expCat').value;
+  var payee=document.getElementById('expPayee');
+  var amount=document.getElementById('expAmount');
+  var reason=(document.getElementById('expReason')||{}).value||'';
+  payee.disabled=!cat; var rs=document.getElementById('expReason'); if(rs)rs.disabled=!cat;
+  amount.disabled=!(cat&&payee.value.trim());
+  var amt=moneyVal(amount.value);
+  var isFixed=EXP_FIXED_CATS.indexOf(cat)!==-1;
+  var isTax=cat==='稅捐';
+  document.getElementById('expPeriodWrap').style.display=isFixed?'block':'none';
+  document.getElementById('expCarWrap').style.display=isTax?'block':'none';
+  var period=document.getElementById('expPeriod').value.trim();
+  var carNo=document.getElementById('expCarNo').value.trim();
+  var needCar=isTax&&/燃料|牌照|汽車|車輛|車號/.test(reason+' '+payee.value);
+  var hint='';
+  if(cat==='郵電費') hint='郵局購票證明、郵資、電話費歸郵電費。';
+  else if(cat==='稅捐') hint='燃料稅／牌照稅歸稅捐：填年份期別＋車號。';
+  else if(cat==='保險費') hint='填保險期間（年份／期別）。';
+  else if(/郵局|購票|郵票/.test(reason+' '+payee.value)&&cat&&cat!=='郵電費') hint='⚠️ 郵局購票證明通常歸「郵電費」，請確認類別。';
+  document.getElementById('expCatHint').textContent=hint;
+  var readyBase=!!(cat&&payee.value.trim()&&amt>0);
+  document.getElementById('expHasVoucher').disabled=!readyBase;
+  document.getElementById('expHasInvoice').disabled=!readyBase;
+  var hasV=document.getElementById('expHasVoucher').checked;
+  var hasI=document.getElementById('expHasInvoice').checked;
+  document.getElementById('expVoucherType').disabled=!(readyBase&&hasV);
+  document.getElementById('expInvoiceNo').disabled=!(readyBase&&hasI);
+  document.getElementById('expNoVoucherWhy').disabled=!(readyBase&&!hasV);
+  document.getElementById('expPhoto').disabled=!readyBase;
+  document.getElementById('expPhotoLabel').textContent=hasV?'拍照憑證':'簽名證明照片（可拍可不拍）';
+  document.getElementById('expPhotoHint').textContent=!readyBase?'':(!hasV?'沒憑證不用拍照：印經手人證明簽名':(amt>=100?'📸 有憑證 NT$100 以上要拍照':'有憑證 NT$100 以下可不拍'));
+  var voucherOk=hasV?!!document.getElementById('expVoucherType').value:!!document.getElementById('expNoVoucherWhy').value;
+  var invoiceOk=!hasI||!!document.getElementById('expInvoiceNo').value.trim();
+  var photoOk=(!hasV)||amt<100||document.getElementById('expPhoto').files.length>0;
+  var periodOk=!isFixed||!!period;
+  var carOk=!needCar||!!carNo;
+  var readyDetail=readyBase&&voucherOk&&invoiceOk&&photoOk&&periodOk&&carOk;
+  document.getElementById('expHandler').disabled=!readyDetail;
+  document.getElementById('expReviewer').disabled=!readyDetail;
+  var handler=document.getElementById('expHandler').value, reviewer=document.getElementById('expReviewer').value;
+  document.getElementById('expProofSignedWrap').style.display=(readyBase&&!hasV)?'flex':'none';
+  var proofOk=hasV||document.getElementById('expProofSigned').checked;
+  var allOk=readyDetail&&handler&&reviewer&&handler!==reviewer&&proofOk;
+  document.getElementById('expAddBtn').disabled=!allOk;
+  document.getElementById('expProofBtn').style.display=(readyBase&&!hasV)?'block':'none';
+  document.getElementById('expSerial').value=nextExpenseSerial();
+  var miss=[];
+  if(!cat)miss.push('選支出類別'); else if(!payee.value.trim())miss.push('填對象'); else if(!(amt>0))miss.push('填金額');
+  if(readyBase&&isFixed&&!period)miss.push('填年份／期別');
+  if(readyBase&&needCar&&!carNo)miss.push('填車號');
+  if(readyBase&&hasV&&!document.getElementById('expVoucherType').value)miss.push('選憑證種類');
+  if(readyBase&&!hasV&&!document.getElementById('expNoVoucherWhy').value)miss.push('選沒憑證原因');
+  if(readyBase&&hasI&&!document.getElementById('expInvoiceNo').value.trim())miss.push('填發票號碼');
+  if(readyBase&&hasV&&amt>=100&&!document.getElementById('expPhoto').files.length)miss.push('拍照憑證（有憑證 NT$100 以上）');
+  if(readyDetail&&!handler)miss.push('選經手人');
+  if(readyDetail&&!reviewer)miss.push('選覆盤人');
+  if(handler&&reviewer&&handler===reviewer)miss.push('經手人跟覆盤人不可同一人');
+  if(readyBase&&!hasV&&handler&&reviewer&&handler!==reviewer&&!proofOk)miss.push('先印經手人證明簽名，再勾已簽名');
+  var mb=document.getElementById('expMissing');
+  mb.className='full missing-box'+(allOk?' ok':'');
+  mb.textContent=allOk?'✅ 都填好了，可以按「確定，加入今日支出」。':'還差：'+miss.join('、')+'。';
+  renderWizardStats(false);
+}
+/* v28 進貨付款支出重複防呆：手工 vs 凌越，同金額＋同日期先跳確認，比照匯款規則 */
+function expIsLingyue(x){ return String((x&&x.source)||'').indexOf('凌越')>=0; }
+function expSameDup(a,b){ return a&&b&&moneyVal(a.amount)===moneyVal(b.amount)&&moneyVal(a.amount)>0&&bankDateKey(a.dateStr)===bankDateKey(b.dateStr); }
+function expMergeManualIntoLingyue(ling,manual){
+  if(manual.cat&&manual.cat!=='其他')ling.cat=manual.cat;
+  if(manual.reason&&String(ling.reason||'').indexOf(manual.reason)<0)ling.reason=((ling.reason||'')+(ling.reason?'；':'')+'手工補：'+manual.reason);
+  if(!ling.period&&manual.period)ling.period=manual.period;
+  if(!ling.carNo&&manual.carNo)ling.carNo=manual.carNo;
+  if(!ling.handler&&manual.handler)ling.handler=manual.handler;
+  if(!ling.reviewer&&manual.reviewer)ling.reviewer=manual.reviewer;
+  if(manual.hasVoucher){ling.hasVoucher=true;if(manual.voucherType)ling.voucherType=manual.voucherType;}
+  if(manual.hasInvoice){ling.hasInvoice=true;if(manual.invoiceNo)ling.invoiceNo=manual.invoiceNo;}
+  if(manual.photoData&&!ling.photoData){ling.photoData=manual.photoData;ling.photoName=manual.photoName||'';}
+  ling.dupMergedManual=true;
+  return ling;
+}
+function expDupConfirm(manual,ling){
+  return confirm('⚠️ 可能重複，請確認是不是同一筆支出\n\n手工登記：'+manual.dateStr+' '+(manual.cat||'')+' '+manual.payee+' '+fmtMoney(manual.amount)+(manual.reason?' '+manual.reason:'')+'\n凌越抓到：'+ling.dateStr+' 進貨付款 '+(ling.payee||ling.party||'')+' '+fmtMoney(ling.amount)+(ling.docNo?' 單號'+ling.docNo:'')+'\n\n金額跟日期一樣。\n按「確定」＝是重複，以凌越為主，手工那筆封存合併、不重複計，手工補的類別／摘要／經手／覆盤併入凌越筆。\n按「取消」＝不是重複，兩筆都留。');
+}
+function addExpense() {
+  var amt=moneyVal(document.getElementById('expAmount').value);
+  var hasV=document.getElementById('expHasVoucher').checked;
+  var handler=document.getElementById('expHandler').value, reviewer=document.getElementById('expReviewer').value;
+  if(!hasV&&(!document.getElementById('expNoVoucherWhy').value||!handler||!reviewer||handler===reviewer)){alert('沒憑證要填原因、經手人、覆盤人，經手跟覆盤不可同一人。');return;}
+  if(!hasV&&!document.getElementById('expProofSigned').checked){alert('沒憑證請先印經手人證明簽名，再勾「已簽名」。不用拍照。');return;}
+  if(hasV&&amt>=100&&!document.getElementById('expPhoto').files.length){alert('有憑證 NT$100 以上要拍照。');return;}
+  if(!confirm('確認支出金額：'+fmtMoney(amt)+'\n'+amountUpper(amt))) return;
+  var rec={serial:nextExpenseSerial(),dateStr:document.getElementById('cashDate').value,cat:normalizeCat(document.getElementById('expCat').value),payee:document.getElementById('expPayee').value.trim(),reason:(document.getElementById('expReason')||{}).value||'',period:document.getElementById('expPeriod').value.trim(),carNo:document.getElementById('expCarNo').value.trim(),amount:amt,hasVoucher:hasV,voucherType:document.getElementById('expVoucherType').value,hasInvoice:document.getElementById('expHasInvoice').checked,invoiceNo:document.getElementById('expInvoiceNo').value.trim(),noVoucherWhy:document.getElementById('expNoVoucherWhy').value,proofSigned:!hasV,photoName:document.getElementById('expPhoto').files.length?document.getElementById('expPhoto').files[0].name:'',photoData:pendingExpensePhoto,handler:handler,reviewer:reviewer};
+  var dupLingExp=null;
+  for(var edi=0;edi<expenseList.length;edi++){ var edx=expenseList[edi]; if(!edx.archived&&expIsLingyue(edx)&&expSameDup(rec,edx)){dupLingExp=edx;break;} }
+  if(dupLingExp&&expDupConfirm(rec,dupLingExp)){
+    expMergeManualIntoLingyue(dupLingExp,rec);
+    dupLingExp.updatedAt=new Date().toISOString();
+    localStorage.setItem('my_cash_expenses',JSON.stringify(expenseList));
+    refreshExpenseOutRows(); recalcAll(); renderWizardStats();
+    alert('✅ 已確認重複，以凌越為主只留一筆：'+dupLingExp.payee+' '+fmtMoney(dupLingExp.amount)+'，手工補的類別／摘要／經手／覆盤已併入，沒有重複計。');
+    document.getElementById('expCat').value='';document.getElementById('expPayee').value='';document.getElementById('expAmount').value='';document.getElementById('expReason').value='';document.getElementById('expPeriod').value='';document.getElementById('expCarNo').value='';
+    document.getElementById('expHasVoucher').checked=false;document.getElementById('expHasInvoice').checked=false;document.getElementById('expInvoiceNo').value='';document.getElementById('expVoucherType').value='';document.getElementById('expNoVoucherWhy').value='';document.getElementById('expHandler').value='';document.getElementById('expReviewer').value='';document.getElementById('expProofSigned').checked=false;document.getElementById('expPhoto').value='';pendingExpensePhoto='';document.getElementById('expPhotoPreview').innerHTML='';
+    closeExpenseModal(); expStep(); return;
+  }
+  expenseList.push(rec);
+  localStorage.setItem('my_cash_expenses',JSON.stringify(expenseList));
+  addCashRow('outRows',rec.serial+' '+rec.cat+' '+rec.payee,rec.amount);
+  recalcAll();
+  alert('✅ 已加入今日支出：'+rec.serial+' '+rec.cat+' '+fmtMoney(rec.amount)+(rec.hasVoucher?'':'\n沒憑證：經手人證明已簽名，不用拍照'));
+  document.getElementById('expCat').value='';document.getElementById('expPayee').value='';document.getElementById('expAmount').value='';document.getElementById('expReason').value='';document.getElementById('expPeriod').value='';document.getElementById('expCarNo').value='';
+  document.getElementById('expHasVoucher').checked=false;document.getElementById('expHasInvoice').checked=false;document.getElementById('expInvoiceNo').value='';document.getElementById('expVoucherType').value='';document.getElementById('expNoVoucherWhy').value='';document.getElementById('expHandler').value='';document.getElementById('expReviewer').value='';document.getElementById('expProofSigned').checked=false;document.getElementById('expPhoto').value='';pendingExpensePhoto='';document.getElementById('expPhotoPreview').innerHTML='';
+  closeExpenseModal();
+  expStep();
+}
+function printHandlerProof() {
+  var amt=moneyVal(document.getElementById('expAmount').value);
+  if(!document.getElementById('expNoVoucherWhy').value||!document.getElementById('expHandler').value||!document.getElementById('expReviewer').value||document.getElementById('expHandler').value===document.getElementById('expReviewer').value){alert('印證明前先填沒憑證原因、經手人、覆盤人，經手跟覆盤不可同一人。');return;}
+  var w=window.open('','_blank');
+  w.document.write('<html><head><meta charset="UTF-8"><title>經手人支出證明單</title><style>body{font-family:"Microsoft JhengHei",sans-serif;padding:40px;font-size:19px;line-height:1.8}h1{text-align:center}table{width:100%;border-collapse:collapse}td{border:1px solid #333;padding:12px}.sign{display:flex;justify-content:space-between;margin-top:70px}</style></head><body>');
+  w.document.write('<h1>明鎰漆料行<br>經手人支出證明單</h1><table>');
+  w.document.write('<tr><td>憑證流水號</td><td>'+nextExpenseSerial()+'</td><td>支出日期</td><td>'+document.getElementById('cashDate').value+'</td></tr>');
+  w.document.write('<tr><td>受領人／對象</td><td>'+document.getElementById('expPayee').value+'</td><td>支出類別</td><td>'+document.getElementById('expCat').value+'</td></tr>');
+  w.document.write('<tr><td>實付金額</td><td>'+fmtMoney(amt)+'</td><td>金額大寫</td><td>'+amountUpper(amt)+'</td></tr>');
+  w.document.write('<tr><td>原因／摘要</td><td colspan="3">'+escHtml(document.getElementById('expReason').value)+'</td></tr>');
+  w.document.write('<tr><td>年份／期別</td><td>'+escHtml(document.getElementById('expPeriod').value)+'</td><td>車號</td><td>'+escHtml(document.getElementById('expCarNo').value)+'</td></tr>');
+  w.document.write('<tr><td>不能取得單據原因</td><td colspan="3">'+escHtml(document.getElementById('expNoVoucherWhy').value)+'</td></tr></table>');
+  w.document.write('<p>本人證明上列支出屬實，因特殊情形未能取得完整憑證，願負經手責任。</p>');
+  w.document.write('<div class="sign"><div>經手人：'+document.getElementById('expHandler').value+'<br><br>簽名：＿＿＿＿＿＿＿＿</div><div>覆盤人：'+document.getElementById('expReviewer').value+'<br><br>簽名：＿＿＿＿＿＿＿＿</div></div>');
+  w.document.write('</body></html>');w.document.close();w.focus();w.print();
+}
+/* v25 匯款重複防呆：手工 vs 凌越，同金額＋同日期＋同匯入/匯出先跳確認 */
+function bankDateKey(v){ var t=String(v||'').trim().replace(/[年月]/g,'/').replace(/日/g,'').replace(/-/g,'/'); var m=t.match(/(\d{2,4})\/(\d{1,2})\/(\d{1,2})/); if(!m)return t; var y=parseInt(m[1],10); if(y>1911)y-=1911; return y+'/'+('0'+m[2]).slice(-2)+'/'+('0'+m[3]).slice(-2); }
+function bankIsLingyue(x){ return String((x&&x.source)||'').indexOf('凌越')>=0; }
+function bankSameDup(a,b){ return a&&b&&moneyVal(a.amount)===moneyVal(b.amount)&&moneyVal(a.amount)>0&&(a.dir||'匯入')===(b.dir||'匯入')&&bankDateKey(a.remitDate||a.dateStr)===bankDateKey(b.remitDate||b.dateStr); }
+function bankMergeManualIntoLingyue(ling,manual){
+  if(!ling.period&&manual.period)ling.period=manual.period;
+  if(!ling.last5&&manual.last5)ling.last5=manual.last5;
+  if(!ling.handler&&manual.handler)ling.handler=manual.handler;
+  if(!moneyVal(ling.discount)&&moneyVal(manual.discount))ling.discount=moneyVal(manual.discount);
+  if(manual.matched)ling.matched=true;
+  if(manual.reason&&String(ling.reason||'').indexOf(manual.reason)<0)ling.reason=((ling.reason||'')+(ling.reason?'；':'')+'手工補：'+manual.reason);
+  ling.dupMergedManual=true;
+  return ling;
+}
+function bankDupConfirm(manual,ling){
+  return confirm('⚠️ 可能重複，請確認是不是同一筆匯款\n\n手工登記：'+(manual.remitDate||manual.dateStr)+' '+(manual.dir||'')+' '+manual.party+' '+fmtMoney(manual.amount)+(manual.period?' 期別'+manual.period:'')+(manual.last5?' 末五碼'+manual.last5:'')+'\n凌越抓到：'+(ling.remitDate||ling.dateStr)+' '+(ling.dir||'')+' '+ling.party+' '+fmtMoney(ling.amount)+(ling.docNo?' 單號'+ling.docNo:'')+'\n\n金額跟日期一樣。\n按「確定」＝是重複，以凌越為主，手工那筆封存合併、不重複計，手工補的期別／末五碼／當責併入凌越筆。\n按「取消」＝不是重複，兩筆都留。');
+}
+function addBank() {
+  var rec=normalizeBank({dateStr:document.getElementById('cashDate').value,remitDate:document.getElementById('bankDate').value.trim()||document.getElementById('cashDate').value,docNo:document.getElementById('bankDocNo').value.trim(),dir:document.getElementById('bankDir').value,party:document.getElementById('bankParty').value.trim(),period:document.getElementById('bankPeriod').value.trim(),amount:moneyVal(document.getElementById('bankAmount').value),discount:moneyVal(document.getElementById('bankDiscount').value),reason:document.getElementById('bankReason').value.trim(),last5:document.getElementById('bankLast5').value.trim(),matched:document.getElementById('bankMatched').checked,handler:document.getElementById('bankHandler').value,source:'手動單筆'});
+  if(!rec.dir||!rec.party||rec.amount<=0||!/^\d{5}$/.test(rec.last5)||!rec.handler){alert('匯款單筆還沒填完整：匯入／匯出、對象、金額、末五碼（5個數字）、當責都要填。');return;}
+  if(rec.discount>rec.amount){alert('折讓比匯款金額還大，請確認是不是打錯。');return;}
+  if(rec.docNo&&bankList.some(function(x){return !x.archived&&x.dateStr===rec.dateStr&&x.docNo===rec.docNo;})){alert('收款單號 '+rec.docNo+' 今天已經有一筆了，請在下方清單那一列補末五碼／當責，不要重複加入。');return;}
+  var dupLing=null;
+  for(var di=0;di<bankList.length;di++){ var dx=bankList[di]; if(!dx.archived&&bankIsLingyue(dx)&&bankSameDup(rec,dx)){dupLing=dx;break;} }
+  if(dupLing&&bankDupConfirm(rec,dupLing)){
+    bankMergeManualIntoLingyue(dupLing,rec);
+    localStorage.setItem('my_cash_bank',JSON.stringify(bankList));renderWizardStats();recalcAll();
+    alert('✅ 已確認重複，以凌越為主只留一筆：'+dupLing.party+' '+fmtMoney(dupLing.amount)+'，手工補的期別／末五碼／當責已併入，沒有重複計。');
+    document.getElementById('bankDocNo').value='';document.getElementById('bankParty').value='';document.getElementById('bankAmount').value='';document.getElementById('bankDiscount').value='';document.getElementById('bankReason').value='';document.getElementById('bankLast5').value='';document.getElementById('bankMatched').checked=false;
+    return;
+  }
+  bankList.push(rec);localStorage.setItem('my_cash_bank',JSON.stringify(bankList));renderWizardStats();recalcAll();
+  alert('✅ 已加入這一筆匯款：'+(rec.docNo?rec.docNo+' ':'')+rec.party+' '+fmtMoney(rec.amount)+'（不進現金）');
+  document.getElementById('bankDocNo').value='';document.getElementById('bankParty').value='';document.getElementById('bankAmount').value='';document.getElementById('bankDiscount').value='';document.getElementById('bankReason').value='';document.getElementById('bankLast5').value='';document.getElementById('bankMatched').checked=false;
+}
+function updateBankField(idx,field,value){
+  var rec=bankList[idx]; if(!rec) return;
+  if(field==='last5'){ value=String(value||'').replace(/\D/g,'').slice(-5); if(value&&!/^\d{5}$/.test(value)){alert('末五碼要 5 個數字，只存末五碼。');renderWizardStats();return;} }
+  if(field==='discount') value=moneyVal(value);
+  if(field==='period') value=normalizePeriodMonth(value);
+  if(field==='matched') value=!!value;
+  rec[field]=value;rec.updatedAt=new Date().toISOString();
+  localStorage.setItem('my_cash_bank',JSON.stringify(bankList));
+  renderWizardStats(); recalcAll();
+}
+function archiveBank(idx){
+  var rec=bankList[idx]; if(!rec) return;
+  if(!confirm('封存這一筆匯款？\n'+(rec.docNo||'')+' '+rec.party+' '+fmtMoney(rec.amount)+'\n封存後日常清單與列印不顯示，資料保留不刪除。')) return;
+  rec.archived=true;rec.updatedAt=new Date().toISOString(); localStorage.setItem('my_cash_bank',JSON.stringify(bankList)); renderWizardStats(); recalcAll();
+}
+function addChequeManual(){
+  var rec=normalizeCheque({dateStr:document.getElementById('cashDate').value,docNo:document.getElementById('chequeDocNo').value.trim(),party:document.getElementById('chequeParty').value.trim(),amount:moneyVal(document.getElementById('chequeAmount').value),handler:document.getElementById('chequeHandler').value,source:'手動單筆'});
+  if(!rec.party||rec.amount<=0||!rec.handler){alert('支票單筆還沒填完整：對象、金額、當責都要填。');return;}
+  if(rec.docNo&&chequeListData.some(function(x){return !x.archived&&x.dateStr===rec.dateStr&&x.docNo===rec.docNo;})){alert('支票單號 '+rec.docNo+' 今天已經有一筆了，不要重複加入。');return;}
+  chequeListData.push(rec);localStorage.setItem('my_cash_cheques',JSON.stringify(chequeListData));renderWizardStats();recalcAll();
+  alert('✅ 已加入這一筆支票：'+rec.party+' '+fmtMoney(rec.amount)+'（不進抽屜現金）');
+  document.getElementById('chequeDocNo').value='';document.getElementById('chequeParty').value='';document.getElementById('chequeAmount').value='';
+}
+var pendingMonthlyPhoto='';
+function previewMonthlyPhoto(inp){
+  pendingMonthlyPhoto='';
+  if(!inp.files.length){document.getElementById('monthPhotoPreview').innerHTML='';return;}
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var scale=Math.min(1,1000/Math.max(img.width,img.height));
+      var canvas=document.createElement('canvas');
+      canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      pendingMonthlyPhoto=canvas.toDataURL('image/jpeg',0.72);
+      document.getElementById('monthPhotoPreview').innerHTML='<img src="'+pendingMonthlyPhoto+'" style="max-width:220px;border-radius:12px;border:2px solid #C4D0D8"><div style="font-weight:bold">發票照片已壓縮，加入時一起存檔（不管金額一律上傳）</div>';
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(inp.files[0]);
+}
+function monthCalc(source){
+  var netEl=document.getElementById('monthNet'), taxEl=document.getElementById('monthTax'), grossEl=document.getElementById('monthAmount');
+  if(source==='net'){ var net=moneyVal(netEl.value); var gross=Math.round(net*1.05); grossEl.value=net?commaNum(gross):''; taxEl.value=net?commaNum(gross-net):''; }
+  else { var g=moneyVal(grossEl.value); var n=Math.round(g/1.05); netEl.value=g?commaNum(n):''; taxEl.value=g?commaNum(g-n):''; }
+}
+function addMonthlyInvoice() {
+  var gross=moneyVal(document.getElementById('monthAmount').value);
+  var net=moneyVal(document.getElementById('monthNet').value);
+  if(gross&&!net){ net=Math.round(gross/1.05); }
+  if(net&&!gross){ gross=Math.round(net*1.05); }
+  var rec=normalizeMonthly({vendor:document.getElementById('monthVendor').value.trim(),period:document.getElementById('monthPeriod').value.trim(),reason:document.getElementById('monthReason').value.trim(),invoiceNo:document.getElementById('monthInvoiceNo').value.trim(),invoiceDate:document.getElementById('monthInvoiceDate').value||'',lyNo:document.getElementById('monthLyNo').value.trim(),net:net,amount:gross,status:document.getElementById('monthReceivedCheck').checked?'已收到':'有通知未收到',receivedBy:document.getElementById('monthReceivedBy').value||document.getElementById('monthHandler').value,handler:document.getElementById('monthHandler').value,photoName:document.getElementById('monthPhoto').files.length?document.getElementById('monthPhoto').files[0].name:'',photoData:pendingMonthlyPhoto});
+  if(!rec.vendor||!rec.period||rec.amount<=0||!rec.handler){alert('月結發票還沒填完整：廠商、期別、未稅或完稅金額、當責都要填。');return;}
+  if(rec.status==='已收到'&&!rec.invoiceNo){alert('已收到要填發票號碼。');return;}
+  if(rec.status==='已收到'&&!rec.receivedBy){alert('打勾已收到要選收到人（老闆king／門市後勤／配送單位）。');return;}
+  if(rec.status==='已收到'&&!document.getElementById('monthPhoto').files.length&&!rec.photoData){alert('已收到的月結發票，不管金額一律上傳發票照片。有通知未收到不用照片。');return;}
+  if(rec.status==='已收到'){rec.receivedAt=nowStampMinute();var _d=new Date(),_p=function(n){return (n<10?'0':'')+n;};rec.receivedDate=_d.getFullYear()+'-'+_p(_d.getMonth()+1)+'-'+_p(_d.getDate());rec.history=[{action:'已收到打勾',by:rec.receivedBy,at:new Date().toISOString()}];}
+  if(rec.status==='有通知未收到'){rec.receivedDate='';rec.receivedAt='';rec.receivedBy='';}
+  rec.updatedAt=new Date().toISOString();
+  if(document.getElementById('monthPhoto').files.length&&!pendingMonthlyPhoto){alert('照片還在處理，等預覽出來再按加入。');return;}
+  monthlyInvoiceList.push(rec);localStorage.setItem('my_cash_monthly_invoices',JSON.stringify(monthlyInvoiceList));renderWizardStats();
+  alert('✅ 已加入進貨發票：'+rec.vendor+' '+rec.period+' '+rec.status+(rec.status==='已收到'?'（'+rec.receivedBy+' '+rec.receivedAt+'）':'')+' 未稅 '+fmtMoney(rec.net)+' 稅金 '+fmtMoney(rec.tax)+' 完稅 '+fmtMoney(rec.amount)+'（不列帳務）');
+  document.getElementById('monthVendor').value='';document.getElementById('monthInvoiceDate').value='';document.getElementById('monthReceivedCheck').checked=false;document.getElementById('monthReceivedBy').value='';var _rd=document.querySelector('#monthInvoiceDate + .roc-manual');if(_rd)_rd.value='';document.getElementById('monthReason').value='';document.getElementById('monthInvoiceNo').value='';document.getElementById('monthLyNo').value='';document.getElementById('monthNet').value='';document.getElementById('monthTax').value='';document.getElementById('monthAmount').value='';document.getElementById('monthPhoto').value='';pendingMonthlyPhoto='';document.getElementById('monthPhotoPreview').innerHTML='';
+}
+function refreshExpenseOutRows(){
+  var out=document.getElementById('outRows'); if(!out)return;
+  Array.prototype.slice.call(out.children).forEach(function(tr){var inp=tr.querySelector('input');if(inp&&/^支-/.test(inp.value))tr.remove();});
+  var today=document.getElementById('cashDate').value;
+  expenseList.filter(function(x){return x.dateStr===today&&!x.archived;}).forEach(function(x){addCashRow('outRows',x.serial+' '+normalizeCat(x.cat)+' '+x.payee+(x.docNo?' '+x.docNo:''),x.amount);});
+  while(out.children.length<8)addCashRow('outRows');
+}
+function expenseHistoryText(x){
+  if(!x.history||!x.history.length)return '還沒有修改紀錄。';
+  return x.history.map(function(h){
+    var head=(h.at||'')+' '+(h.by||'')+' '+(h.action||'');
+    var ch=(h.changes||[]).map(function(c){return c.field+'：'+(c.old===''?'（空）':c.old)+' → '+(c.new===''?'（空）':c.new);}).join('；');
+    return head+(ch?'｜'+ch:'');
+  }).join('\n');
+}
+function showExpenseHistory(idx){var x=expenseList[idx];if(!x)return;alert('🧾 '+x.serial+' 修改歷史（留痕）\n'+expenseHistoryText(x));}
+var editingExpenseIdx=-1;
+function openExpenseEdit(idx){
+  var x=expenseList[idx]; if(!x)return; editingExpenseIdx=idx;
+  document.getElementById('editSerial').value=x.serial||'';
+  document.getElementById('editBy').value=document.getElementById('cashOwner1').value||x.handler||'';
+  document.getElementById('editCat').value=normalizeCat(x.cat)||'其他';
+  document.getElementById('editPayee').value=x.payee||'';
+  document.getElementById('editReason').value=x.reason||'';
+  document.getElementById('editPeriod').value=x.period||'';
+  document.getElementById('editCarNo').value=x.carNo||'';
+  document.getElementById('editAmount').value=commaNum(x.amount);
+  document.getElementById('editHasVoucher').checked=!!x.hasVoucher;
+  document.getElementById('editHasInvoice').checked=!!x.hasInvoice;
+  document.getElementById('editVoucherType').value=x.voucherType||'';
+  document.getElementById('editInvoiceNo').value=x.invoiceNo||'';
+  document.getElementById('editNoVoucherWhy').value=x.noVoucherWhy||'';
+  document.getElementById('editHandler').value=x.handler||'';
+  document.getElementById('editReviewer').value=x.reviewer||'';
+  document.getElementById('expenseEditModal').classList.add('open');
+}
+function closeExpenseEdit(){document.getElementById('expenseEditModal').classList.remove('open');editingExpenseIdx=-1;}
+function saveExpenseEdit(){
+  var x=expenseList[editingExpenseIdx]; if(!x)return;
+  var by=document.getElementById('editBy').value;
+  if(!by){alert('先選誰修改，留痕要記人。');return;}
+  var nv={cat:normalizeCat(document.getElementById('editCat').value),payee:document.getElementById('editPayee').value.trim(),reason:document.getElementById('editReason').value.trim(),period:document.getElementById('editPeriod').value.trim(),carNo:document.getElementById('editCarNo').value.trim(),amount:moneyVal(document.getElementById('editAmount').value),hasVoucher:document.getElementById('editHasVoucher').checked,voucherType:document.getElementById('editVoucherType').value,hasInvoice:document.getElementById('editHasInvoice').checked,invoiceNo:document.getElementById('editInvoiceNo').value.trim(),noVoucherWhy:document.getElementById('editNoVoucherWhy').value,handler:document.getElementById('editHandler').value,reviewer:document.getElementById('editReviewer').value};
+  if(!nv.payee||!(nv.amount>0)){alert('對象和金額（含稅實際付）要填，金額要大於 0。');return;}
+  if(!nv.handler||!nv.reviewer||nv.handler===nv.reviewer){alert('經手人、覆盤人要填，經手跟覆盤不可同一人。');return;}
+  if(nv.hasVoucher&&!nv.voucherType){alert('有憑證要選憑證種類。');return;}
+  if(!nv.hasVoucher&&!nv.noVoucherWhy){alert('沒憑證要選原因。');return;}
+  if(nv.hasInvoice&&!nv.invoiceNo){alert('勾有發票要填發票號碼。');return;}
+  var labels={cat:'類別',payee:'對象',reason:'摘要',period:'年份／期別',carNo:'車號',amount:'金額（含稅實際付）',hasVoucher:'有憑證',voucherType:'憑證種類',hasInvoice:'有發票',invoiceNo:'發票號碼',noVoucherWhy:'沒憑證原因',handler:'經手人',reviewer:'覆盤人'};
+  var changes=[];
+  Object.keys(nv).forEach(function(k){
+    var ov=x[k],nvv=nv[k];
+    var os=(k==='amount')?fmtMoney(ov):(typeof ov==='boolean'?(ov?'是':'否'):String(ov||''));
+    var ns=(k==='amount')?fmtMoney(nvv):(typeof nvv==='boolean'?(nvv?'是':'否'):String(nvv||''));
+    if(os!==ns)changes.push({field:labels[k]||k,old:os,new:ns});
+  });
+  if(!changes.length){alert('沒有改到任何欄位，不用儲存。');return;}
+  if(!confirm('確認修改 '+x.serial+'？\n'+changes.map(function(c){return c.field+'：'+c.old+' → '+c.new;}).join('\n')+'\n舊值會留痕，不會消失。'))return;
+  Object.keys(nv).forEach(function(k){x[k]=nv[k];});
+  if(!nv.hasVoucher)x.proofSigned=true;
+  x.history=x.history||[];x.history.push({action:'編輯',by:by,at:new Date().toISOString(),changes:changes});
+  x.updatedAt=new Date().toISOString();normalizeExpense(x);
+  localStorage.setItem('my_cash_expenses',JSON.stringify(expenseList));
+  closeExpenseEdit();refreshExpenseOutRows();renderWizardStats();recalcAll();
+  alert('✅ 已修改並留痕：'+x.serial+' '+fmtMoney(x.amount)+'（含稅實際付）');
+}
+function archiveExpense(idx){
+  var x=expenseList[idx]; if(!x)return;
+  var by=askOperator('封存支出 '+x.serial+' '+x.payee+' '+fmtMoney(x.amount));
+  if(!by)return;
+  if(!confirm('封存這一筆支出？\n'+x.serial+' '+x.payee+' '+fmtMoney(x.amount)+'\n封存後不算今日支出，資料留痕不消失，可以還原。'))return;
+  x.archived=true;x.history=x.history||[];x.history.push({action:'封存',by:by,at:new Date().toISOString(),changes:[{field:'狀態',old:'使用中',new:'封存'}]});
+  x.updatedAt=new Date().toISOString();expTombAdd(x,by);if(typeof cashQueueRecord==='function'&&!cashSyncReady)cashQueueRecord('expense',x);
+  localStorage.setItem('my_cash_expenses',JSON.stringify(expenseList));
+  refreshExpenseOutRows();renderWizardStats();recalcAll();
+}
+function restoreExpense(idx){
+  var x=expenseList[idx]; if(!x)return;
+  var by=askOperator('還原支出 '+x.serial+' '+x.payee+' '+fmtMoney(x.amount));
+  if(!by)return;
+  x.archived=false;x.dupArchived=false;x.tombArchived=false;
+  x.history=x.history||[];x.history.push({action:'還原',by:by,at:new Date().toISOString(),changes:[{field:'狀態',old:'封存',new:'使用中'}]});
+  x.updatedAt=new Date().toISOString();expTombRemove(x);if(typeof cashQueueRecord==='function'&&!cashSyncReady)cashQueueRecord('expense',x);
+  localStorage.setItem('my_cash_expenses',JSON.stringify(expenseList));
+  refreshExpenseOutRows();renderWizardStats();recalcAll();
+}
+function renderExpenseTodayList(today){
+  var el=document.getElementById('expenseTodayList'); if(!el) return;
+  var idxs=[],archIdxs=[];
+  expenseList.forEach(function(x,i){if(x.dateStr===today){if(x.archived)archIdxs.push(i);else idxs.push(i);}});
+  if(!idxs.length&&!archIdxs.length){ el.innerHTML='<div style="font-weight:bold;color:#5B7A96">今天還沒有防呆支出登記。</div>'; return; }
+  var total=0;idxs.forEach(function(i){total+=expenseList[i].amount;});
+  var h='<div class="edge-scroll-box" style="overflow-x:auto"><table class="single-tbl"><thead><tr><th>流水號</th><th>類別</th><th>對象</th><th>凌越進貨單號</th><th>摘要</th><th>年份／期別</th><th>車號</th><th>金額（含稅實際付）</th><th>憑證</th><th>經手／覆盤</th><th>操作（編輯留痕）</th></tr></thead><tbody>';
+  idxs.forEach(function(i){ var x=expenseList[i];
+    h+='<tr><td>'+escHtml(x.serial)+(x.edited?' <span style="background:#FEF3C7;border:1px solid #D97706;border-radius:999px;padding:1px 8px;font-weight:900">已修改</span>':'')+'</td><td>'+escHtml(normalizeCat(x.cat))+'</td><td>'+escHtml(x.payee)+'</td><td>'+escHtml(x.docNo||'—')+'</td><td>'+escHtml(x.reason||'')+'</td><td>'+escHtml(x.period||'')+'</td><td>'+escHtml(x.carNo||'')+'</td><td class="money-cell">'+fmtMoney(x.amount)+'</td><td>'+(x.hasVoucher?escHtml(x.voucherType||'有憑證'):'沒憑證／證明簽名')+'</td><td>'+escHtml(x.handler)+'／'+escHtml(x.reviewer)+'</td>'
+      +'<td style="white-space:nowrap"><button type="button" class="btn btn-blue" onclick="openExpenseEdit('+i+')">✏️ 編輯</button> <button type="button" class="btn btn-gray" onclick="archiveExpense('+i+')">封存</button>'+(x.history&&x.history.length?' <button type="button" class="btn btn-gray" onclick="showExpenseHistory('+i+')">歷史</button>':'')+'</td></tr>'; });
+  h+='<tr><th colspan="7">今日支出合計（含稅實際付）</th><th class="money-cell">'+fmtMoney(total)+'</th><th colspan="3"></th></tr>';
+  h+='</tbody></table></div>';
+  if(archIdxs.length){
+    h+='<div style="margin-top:10px;font-weight:900;color:#5B7A96">📦 今日已封存支出（不算合計，留痕可還原）</div><div class="edge-scroll-box" style="overflow-x:auto"><table class="single-tbl"><tbody>';
+    archIdxs.forEach(function(i){var x=expenseList[i];h+='<tr><td>'+escHtml(x.serial)+'</td><td>'+escHtml(normalizeCat(x.cat))+'</td><td>'+escHtml(x.payee)+'</td><td class="money-cell">'+fmtMoney(x.amount)+'</td><td style="white-space:nowrap">'+(x.dupArchived?'<span>重複舊筆封存（不還原，避免算兩次）</span>':'<button type="button" class="btn btn-blue" onclick="restoreExpense('+i+')">還原</button>')+''+(x.history&&x.history.length?' <button type="button" class="btn btn-gray" onclick="showExpenseHistory('+i+')">歷史</button>':'')+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  el.innerHTML=h;
+}
+function renderBankList(today){
+  var el=document.getElementById('bankListWrap'); if(!el) return;
+  var idxs=[]; bankList.forEach(function(x,i){ if(x.dateStr===today&&!x.archived) idxs.push(i); });
+  if(!idxs.length){ el.innerHTML='<div style="font-weight:bold;color:#5B7A96">今天還沒有匯款單筆。貼凌越或手動一筆一筆加。</div>'; return; }
+  var h='<table class="single-tbl"><thead><tr><th>匯款日</th><th>沖銷單號</th><th>進貨／銷貨沖銷</th><th>匯入／匯出</th><th>對象（誰）</th><th>期別</th><th>金額</th><th>折讓</th><th>末五碼</th><th>當責</th><th>已對到帳</th><th>封存</th></tr></thead><tbody>';
+  idxs.forEach(function(i){ var x=bankList[i];
+    h+='<tr><td>'+escHtml(x.remitDate||x.dateStr)+'</td><td>'+escHtml(x.docNo||'')+'</td><td>'+(x.dir==='匯出'?'進貨沖銷':'銷貨沖銷')+'</td><td>'+escHtml(x.dir)+'</td><td>'+escHtml(x.party)+'</td>'
+      +'<td><input style="width:92px" value="'+escHtml(x.period||'')+'" placeholder="115/10" onchange="updateBankField('+i+',\'period\',this.value.trim())"></td>'
+      +'<td class="money-cell">'+fmtMoney(x.amount)+'</td>'
+      +'<td><input class="money-inp" style="width:96px" value="'+(x.discount?commaNum(x.discount):'')+'" placeholder="0" onchange="updateBankField('+i+',\'discount\',this.value)"></td>'
+      +'<td><input style="width:92px" value="'+escHtml(x.last5||'')+'" maxlength="5" inputmode="numeric" placeholder="末五碼" onchange="updateBankField('+i+',\'last5\',this.value)"></td>'
+      +'<td>'+peopleSelect(x.handler||'','updateBankField('+i+',\'handler\',this.value)')+'</td>'
+      +'<td><input type="checkbox" style="width:26px;height:26px" '+(x.matched?'checked':'')+' onchange="updateBankField('+i+',\'matched\',this.checked)"></td>'
+      +'<td><button type="button" class="btn-gray" onclick="archiveBank('+i+')">封存</button></td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+  attachMoneyFormatting(el);
+}
+function renderChequeList(today){
+  var el=document.getElementById('chequeList'); if(!el) return;
+  var rows=chequeListData.filter(function(x){return x.dateStr===today&&!x.archived;});
+  var total=0; rows.forEach(function(x){total+=x.amount;});
+  var cs=document.getElementById('chequeStats'); if(cs) cs.innerHTML='<span class="stat">今日支票 '+fmtMoney(total)+'（'+rows.length+'筆，不進抽屜現金）</span>';
+  if(!rows.length){ el.innerHTML='<div style="font-weight:bold;color:#5B7A96">今天還沒有支票單筆。</div>'; return; }
+  var h='<table class="single-tbl"><thead><tr><th>日期</th><th>支票單號</th><th>對象（誰）</th><th>金額</th><th>當責</th></tr></thead><tbody>';
+  rows.forEach(function(x){ h+='<tr><td>'+escHtml(x.dateStr)+'</td><td>'+escHtml(x.docNo||'')+'</td><td>'+escHtml((x.dir||'收到')+' '+x.party)+'</td><td class="money-cell">'+fmtMoney(x.amount)+'</td><td>'+escHtml(x.handler||'')+'</td></tr>'; });
+  el.innerHTML=h+'</tbody></table>';
+}
+function toggleMonthlyReceived(idx,checked,by){
+  var x=monthlyInvoiceList[idx]; if(!x)return;
+  normalizeMonthly(x);
+  if(checked){
+    by=by||x.receivedBy||x.handler||'';
+    if(!by){alert('打勾已收到要先選收到人（老闆king／門市後勤／配送單位）。');renderWizardStats();return;}
+    x.status='已收到';x.receivedBy=by;x.receivedAt=nowStampMinute();
+    var _d=new Date(),_p=function(n){return (n<10?'0':'')+n;};x.receivedDate=_d.getFullYear()+'-'+_p(_d.getMonth()+1)+'-'+_p(_d.getDate());
+    x.history=x.history||[];x.history.push({action:'已收到打勾',by:by,at:new Date().toISOString()});
+  }else{
+    var who=by||x.receivedBy||x.handler||'';
+    x.history=x.history||[];x.history.push({action:'取消打勾回有通知未收到',by:who,at:new Date().toISOString(),wasReceivedBy:x.receivedBy||'',wasReceivedAt:x.receivedAt||''});
+    x.status='有通知未收到';x.receivedBy='';x.receivedAt='';x.receivedDate='';
+  }
+  x.updatedAt=new Date().toISOString();normalizeMonthly(x);
+  if(typeof cashQueueRecord==='function'&&!cashSyncReady)cashQueueRecord('monthly',x);
+  localStorage.setItem('my_cash_monthly_invoices',JSON.stringify(monthlyInvoiceList));
+  renderWizardStats();
+}
+function renderMonthlyList(){
+  var el=document.getElementById('monthListWrap'); if(!el) return;
+  if(!monthlyInvoiceList.length){ el.innerHTML='<div style="font-weight:bold;color:#5B7A96">還沒有進貨發票登記。</div>'; return; }
+  var h='<table class="single-tbl"><thead><tr><th>廠商</th><th>期別</th><th>發票日期</th><th>發票號碼</th><th>凌越進貨單號</th><th>未稅</th><th>稅金</th><th>完稅</th><th>已收到打勾</th><th>狀態／收到加註</th><th>收到人</th><th>照片</th></tr></thead><tbody>';
+  monthlyInvoiceList.map(function(x,i){return {x:x,i:i};}).reverse().forEach(function(o){ var r=normalizeMonthly(Object.assign({},o.x)); var got=r.status==='已收到';
+    h+='<tr><td>'+escHtml(r.vendor)+'</td><td>'+escHtml(r.period)+'</td><td>'+escHtml(r.invoiceDate||'—')+'</td><td>'+escHtml(r.invoiceNo||'')+'</td><td>'+escHtml(r.lyNo||'')+'</td><td class="money-cell">'+fmtMoney(r.net)+'</td><td class="money-cell">'+fmtMoney(r.tax)+'</td><td class="money-cell">'+fmtMoney(r.amount)+'</td>'
+    +'<td style="text-align:center"><input type="checkbox" style="width:32px;height:32px" '+(got?'checked':'')+' aria-label="已收到打勾" onchange="toggleMonthlyReceived('+o.i+',this.checked,document.getElementById(\'monthBy-'+o.i+'\').value)"></td>'
+    +'<td>'+(got?'✅ 已收到<br><span style="font-weight:900">'+escHtml(r.receivedBy||r.handler||'')+' '+escHtml(r.receivedAt||r.receivedDate||'')+'</span>':'⏳ 有通知未收到')+'</td>'
+    +'<td><select id="monthBy-'+o.i+'"><option value="">請選擇</option>'+['👑 老闆king 張明豐','👩‍💻 門市後勤 張宇澄','🚚 配送單位 張偉德'].map(function(n){return '<option'+(n===(r.receivedBy||r.handler)?' selected':'')+'>'+n+'</option>';}).join('')+'</select></td>'
+    +'<td>'+(r.photoData?'<img src="'+escHtml(r.photoData)+'" style="max-width:64px;border-radius:8px">':(r.photoName?'有':(got?'無（舊資料）':'未收到免照片')))+'</td></tr>'; });
+  el.innerHTML=h+'</tbody></table>';
+}
+function renderWizardStats(updateLists) {
+  var today=document.getElementById('cashDate').value;
+  var expToday=expenseList.filter(function(x){return x.dateStr===today&&!x.archived;});
+  var noVoucher=expToday.filter(function(x){return !x.hasVoucher;}).length;
+  document.getElementById('expenseStats').innerHTML='<span class="stat">今日防呆支出 '+expToday.length+' 筆</span><span class="stat">沒憑證 '+noVoucher+' 筆</span>';
+  var bankIn=0,bankOut=0,unmatched=0,bankCount=0,discountTotal=0;
+  bankList.forEach(function(x){if(x.dateStr===today&&!x.archived){bankCount++;if(x.dir==='匯入')bankIn+=x.amount;else bankOut+=x.amount;discountTotal+=x.discount||0;if(!x.matched)unmatched++;}});
+  document.getElementById('bankStats').innerHTML='<span class="stat">今日匯款 '+bankCount+' 筆（逐筆）</span><span class="stat">匯入 '+fmtMoney(bankIn)+'</span><span class="stat">匯出 '+fmtMoney(bankOut)+'</span><span class="stat">折讓合計 '+fmtMoney(discountTotal)+'</span><span class="stat">未對到帳 '+unmatched+' 筆</span>';
+  var waiting=monthlyInvoiceList.filter(function(x){return normalizeMonthly(Object.assign({},x)).status==='有通知未收到';}).length;
+  var gotCount=monthlyInvoiceList.filter(function(x){return normalizeMonthly(Object.assign({},x)).status==='已收到';}).length;
+  document.getElementById('monthStats').innerHTML='<span class="stat">進貨發票有通知未收到 '+waiting+' 筆</span><span class="stat">已收到 '+gotCount+' 筆</span><span class="stat">發票不列帳務，只管通知收到</span>';
+  if(updateLists!==false){ renderExpenseTodayList(today); renderBankList(today); renderChequeList(today); renderMonthlyList(); }
+}
+function switchAccTab(tabName) {
+  var tabs = new Array('cash', 'inner', 'outer');
+  for (var i = 0; i < tabs.length; i++) {
+    var t = tabs[i];
+    document.getElementById('view-' + t).style.display = (t === tabName) ? 'block' : 'none';
+    document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+  }
+}
+
+function getTodayRocInfo() {
+  var d = new Date();
+  var rocY = d.getFullYear() - 1911;
+  var p = function(n) { return n < 10 ? '0' + n : '' + n; };
+  var wDays = new Array('日', '一', '二', '三', '四', '五', '六');
+  var dateStr = rocY + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
+  var fullTitle = rocY + '年 ' + p(d.getMonth() + 1) + '月 ' + p(d.getDate()) + '日 星期' + wDays[d.getDay()];
+  var timeStr = dateStr + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  return { dateStr: dateStr, fullTitle: fullTitle, timeStr: timeStr };
+}
+
+function updatePaperTitle(dateStr) {
+  var parts = String(dateStr).split('/');
+  if (parts.length === 3) {
+    var y = parseInt(parts[0], 10) + 1911;
+    var m = parseInt(parts[1], 10) - 1;
+    var day = parseInt(parts[2], 10);
+    var dt = new Date(y, m, day);
+    var wDays = new Array('日', '一', '二', '三', '四', '五', '六');
+    var wStr = !isNaN(dt.getTime()) ? (' 星期' + wDays[dt.getDay()]) : '';
+    document.getElementById('paperTitleDate').textContent = parts[0] + '年 ' + parts[1] + '月 ' + parts[2] + '日' + wStr;
+  }
+}
+
+window.onload = async function() {
+  var info = getTodayRocInfo();
+  document.getElementById('cashDate').value = info.dateStr;
+  updatePaperTitle(info.dateStr);
+
+  for (var i = 0; i < 8; i++) { addCashRow('inRows'); }
+  var todayExp = expenseList.filter(function(x){return x.dateStr===document.getElementById('cashDate').value&&!x.archived;});
+  for (var e=0;e<todayExp.length;e++) addCashRow('outRows', todayExp[e].serial+' '+normalizeCat(todayExp[e].cat)+' '+todayExp[e].payee, todayExp[e].amount);
+  while (document.getElementById('outRows').children.length < 8) addCashRow('outRows');
+  var dBody = document.getElementById('denomRows');
+  for (var j = 0; j < DENOMS.length; j++) {
+    var val = DENOMS[j];
+    var tr = document.createElement('tr');
+        var isCoin = val <= 50;
+        tr.className = isCoin ? 'denom-coin-row' : 'denom-bill-row';
+        tr.innerHTML = '<td class="denom-face">' + (isCoin ? '🪙 硬幣 ' : '💵 鈔票 ') + val + ' 元</td>' +
+      '<td><input type="number" inputmode="numeric" min="0" placeholder="0" aria-label="' + val + '元張數" class="denom-inp" data-denom="' + val + '" oninput="recalcAll()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();var nx=this.closest(\'tr\').nextElementSibling;if(nx)nx.querySelector(\'input\').focus();}"></td>' +
+      '<td id="sub-' + val + '" class="denom-sub">NT$0</td>';
+    dBody.appendChild(tr);
+  }
+
+  var o1 = localStorage.getItem('my_cash_owner1');
+  var o2 = localStorage.getItem('my_cash_owner2');
+  if (o1) document.getElementById('cashOwner1').value = o1;
+  if (o2) document.getElementById('cashOwner2').value = o2;
+
+  cashLogs = safeParseList('my_cash_logs').map(repairCashLog); try{localStorage.setItem('my_cash_logs',JSON.stringify(cashLogs));}catch(e){}
+  document.getElementById('bankDate').value = info.dateStr;
+  attachMoneyFormatting(document);
+  renderCashTable();
+  expStep();
+  recalcAll();
+  await syncCashFromCloud();
+  cashApplyIdentity();
+  await cashSyncFromWarehouse(false);
+  setInterval(function() { syncCashFromCloud(); }, 15000);
+  setInterval(function() { cashSyncFromWarehouse(false); }, 60000);
+};
+// ==================== 第 7 張卡片（共 12 張）：彈出式民國年月曆選擇器 ====================
+var activeDateInp = null;
+var calY = new Date().getFullYear();
+var calM = new Date().getMonth();
+
+function openCalendar(inp) {
+  activeDateInp = inp;
+  var now = new Date();
+  calY = now.getFullYear();
+  calM = now.getMonth();
+  renderCal();
+  var pop = document.getElementById('calPopup');
+  pop.style.display = 'block';
+  var r = inp.getBoundingClientRect();
+  pop.style.top = (r.bottom + 6) + 'px';
+  pop.style.left = Math.min(r.left, window.innerWidth - 305) + 'px';
+}
+
+function changeCalM(delta) {
+  calM += delta;
+  if (calM < 0) { calM = 11; calY--; }
+  else if (calM > 11) { calM = 0; calY++; }
+  renderCal();
+}
+
+function pickCalDate(y, m, d) {
+  if (!activeDateInp) return;
+  var p = function(n) { return n < 10 ? '0' + n : '' + n; };
+  var str = (y - 1911) + '/' + p(m + 1) + '/' + p(d);
+  activeDateInp.value = str;
+  updatePaperTitle(str);
+  var bd=document.getElementById('bankDate'); if(bd) bd.value=str;
+  renderWizardStats();
+  document.getElementById('calPopup').style.display = 'none';
+  recalcAll();
+}
+
+function renderCal() {
+  var pop = document.getElementById('calPopup');
+  var months = new Array('1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月');
+  var wDays = new Array('日','一','二','三','四','五','六');
+  var firstDay = new Date(calY, calM, 1).getDay();
+  var days = new Date(calY, calM + 1, 0).getDate();
+  var now = new Date();
+  var h = '<div class="cal-head"><button type="button" class="btn-gray" onclick="changeCalM(-1)">«</button>' +
+    '<span>民國 ' + (calY - 1911) + ' 年 ' + months[calM] + '</span>' +
+    '<button type="button" class="btn-gray" onclick="changeCalM(1)">»</button></div><div class="cal-grid">';
+  for (var w = 0; w < 7; w++) h += '<div style="font-size:14px;font-weight:bold;">' + wDays[w] + '</div>';
+  for (var b = 0; b < firstDay; b++) h += '<div></div>';
+  for (var d = 1; d <= days; d++) {
+    var isT = (calY === now.getFullYear() && calM === now.getMonth() && d === now.getDate());
+    h += '<div class="cal-day' + (isT ? ' today' : '') + '" onclick="pickCalDate(' + calY + ',' + calM + ',' + d + ')">' + d + '</div>';
+  }
+  h += '</div><div style="display:flex;gap:6px;margin-top:8px;">' +
+    '<button type="button" class="btn-gray" style="flex:1;" onclick="pickCalDate(' + now.getFullYear() + ',' + now.getMonth() + ',' + now.getDate() + ')">今天</button>' +
+    '<button type="button" class="btn-gray" style="flex:1;" onclick="document.getElementById(\'calPopup\').style.display=\'none\'">關閉</button></div>';
+  pop.innerHTML = h;
+}
+// ==================== 第 8 張卡片（共 12 張）：動態增列與凌越三本帳智慧分流引擎 ====================
+function splitIncomeDesc(descVal) {
+  if (descVal && typeof descVal === 'object') return { docNo: descVal.docNo || '', customer: descVal.customer || descVal.cust || '' };
+  var s = String(descVal || '').trim();
+  var clean = function(x){ return String(x || '').replace(/今日已沖帳收現|今日已沖帳|已沖帳收現/g, '').replace(/^[\s：:／/\-]+|[\s：:／/\-]+$/g, '').trim(); };
+  var m = s.match(/^單號\s+(\S+)(?:\s+(.*))?$/);
+  if (m) return { docNo: m[1], customer: clean(m[2]) };
+  m = s.match(/^(.+?)\s*\((\d{6,})\)\s*(.*)$/);
+  if (m) return { docNo: m[2], customer: clean(m[1]) };
+  m = s.match(/^(\d{6,})(?:\s+(.*))?$/);
+  if (m) return { docNo: m[1], customer: clean(m[2]) };
+  return { docNo: '', customer: s };
+}
+function addCashRow(tbodyId, descVal, amtVal) {
+  var tbody = document.getElementById(tbodyId);
+  var tr = document.createElement('tr');
+  var td1 = document.createElement('td');
+  var inp1 = document.createElement('input');
+  inp1.type = 'text';
+  inp1.placeholder = '點此輸入客戶/項目';
+  inp1.value = descVal || '';
+  td1.appendChild(inp1);
+
+  var td2 = document.createElement('td');
+  var inp2 = document.createElement('input');
+  inp2.type = 'text';
+  inp2.inputMode = 'numeric';
+  inp2.className = 'num-inp money-inp';
+  inp2.placeholder = '0';
+  inp2.value = (amtVal !== undefined && amtVal !== '') ? commaNum(moneyVal(amtVal)) : '';
+  inp2.oninput = function() { recalcAll(); };
+  inp2.onkeydown = function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var nextTr = tr.nextElementSibling;
+      if (!nextTr) { addCashRow(tbodyId); nextTr = tr.nextElementSibling; }
+      if (nextTr) nextTr.querySelector('input').focus();
+    }
+  };
+  td2.appendChild(inp2);
+  if(tbodyId==='outRows'){
+    var parts=(descVal||'').split(' ');
+    inp1.placeholder='進貨沖銷單號'; inp1.value=parts[0]||'';
+    var tdP=document.createElement('td'); var inpP=document.createElement('input'); inpP.type='text'; inpP.placeholder='對象'; inpP.value=parts.slice(2).join(' ')||''; tdP.appendChild(inpP);
+    var tdU=document.createElement('td'); var inpU=document.createElement('input'); inpU.type='text'; inpU.placeholder='用途／原因'; inpU.value=parts[1]||''; tdU.appendChild(inpU);
+    tr.appendChild(td1); tr.appendChild(tdP); tr.appendChild(tdU); tr.appendChild(td2);
+  }else if(tbodyId==='inRows'){
+    var inc=splitIncomeDesc(descVal);
+    inp1.placeholder='銷貨沖銷單號'; inp1.className='income-doc'; inp1.value=inc.docNo;
+    var tdC=document.createElement('td'); var inpC=document.createElement('input'); inpC.type='text'; inpC.placeholder='客戶'; inpC.value=inc.customer; tdC.appendChild(inpC);
+    tr.appendChild(td1); tr.appendChild(tdC); tr.appendChild(td2);
+  }else{ tr.appendChild(td1); tr.appendChild(td2); }
+  tbody.appendChild(tr);
+  attachMoneyFormatting(tr);
+}
+
+function addInnerRow(d) {
+  d = d || {};
+  var tbody = document.getElementById('innerRows');
+  var tr = document.createElement('tr');
+  var fields = [
+    { k: 'docNo', v: d.docNo || '', w: '125px' },
+    { k: 'cat', v: d.cat || '銷貨', w: '65px' },
+    { k: 'cust', v: d.cust || '', w: '110px' },
+    { k: 'note', v: d.note || '', w: '130px' },
+    { k: 'net', v: d.net || 0, w: '85px', num: true },
+    { k: 'tax', v: d.tax || 0, w: '70px', num: true },
+    { k: 'gross', v: d.gross || 0, w: '85px', num: true },
+    { k: 'paidCash', v: d.paidCash || 0, w: '85px', num: true },
+    { k: 'unpaid', v: d.unpaid || 0, w: '85px', num: true },
+    { k: 'invNo', v: d.invNo || '', w: '105px' }
+  ];
+  for (var i = 0; i < fields.length; i++) {
+    var f = fields[i];
+    var td = document.createElement('td');
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    if (f.num) inp.inputMode = 'numeric';
+    inp.style.width = f.w;
+    if (f.num) inp.className = 'num-inp money-inp';
+    inp.value = f.num ? commaNum(moneyVal(f.v)) : f.v;
+    inp.oninput = function() { rebuildOuterFromInner(); };
+    td.appendChild(inp);
+    tr.appendChild(td);
+  }
+  var tdDel = document.createElement('td');
+  tdDel.className = 'no-print';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn-gray';
+  btn.style.background = '#fee2e2';
+  btn.textContent = '✕';
+  btn.onclick = function() { tr.remove(); rebuildOuterFromInner(); };
+  tdDel.appendChild(btn);
+  tr.appendChild(tdDel);
+  tbody.appendChild(tr);
+  attachMoneyFormatting(tr);
+}
+
+function rebuildOuterFromInner() {
+  var oBody = document.getElementById('outerRows');
+  oBody.innerHTML = '';
+  var rows = document.querySelectorAll('#innerRows tr');
+  var sumNet = 0, sumTax = 0, sumGross = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var ins = rows[i].querySelectorAll('input');
+    if (ins.length < 10) continue;
+    var docNo = ins[0].value.trim(), cat = ins[1].value.trim(), cust = ins[2].value.trim();
+    var net = moneyVal(ins[4].value);
+    var invNo = ins[9].value.trim();
+    var tax = invNo ? Math.round(net * 0.05) : 0;
+    var gross = net + tax;
+    ins[5].value = commaNum(tax);
+    ins[6].value = commaNum(gross);
+    if (invNo && cat.indexOf('銷') !== -1) {
+      sumNet += net; sumTax += tax; sumGross += gross;
+      var tr = document.createElement('tr');
+      var cells = [invNo, cust, '應稅 (5%)', fmtMoney(net), fmtMoney(tax), fmtMoney(gross), docNo];
+      for (var c = 0; c < cells.length; c++) {
+        var td = document.createElement('td');
+        td.textContent = cells[c];
+        if (c >= 3 && c <= 5) td.style.textAlign = 'right';
+        tr.appendChild(td);
+      }
+      oBody.appendChild(tr);
+    }
+  }
+  document.getElementById('outerNetSum').textContent = fmtMoney(sumNet);
+  document.getElementById('outerTaxSum').textContent = fmtMoney(sumTax);
+  document.getElementById('outerGrossSum').textContent = fmtMoney(sumGross);
+}
+
+
+function lyMoney(v){ return Math.round(parseFloat(String(v===undefined||v===null?'':v).replace(/,/g,'')) || 0); }
+function lyLastMoney(line){ var m=line.match(/-?[\d,]+(?:\.\d+)?/g); return m ? lyMoney(m[m.length-1]) : 0; }
+function parseLingyueText() {
+  var raw = document.getElementById('pasteLingyue').value.trim();
+  if (!raw) { alert('請先在藍框貼上凌越抓帳結果喔！'); return; }
+  var lines = raw.split(/\r?\n/);
+  var salesItems = [], purchItems = [], totalSales = 0, totalPurch = 0, lyMonthSales = null, lyMonthPurch = null;
+  var cashDetail = [], remitDetail = [], chequeDetail = [], purchPayCash = [], salesRefundCash = [], cashSummary = null, remitSummary = null, chequeSummary = null;
+  var statNetSales = null, statNetPurch = null, pasteDate = null;
+  var offsetSeen = false, offsetUnsplit = 0;
+  function addCash(desc, amt, isSummary){ if(!amt) return; offsetSeen = true; if(isSummary){ cashSummary = {desc: desc || '今日已沖帳收現（凌越）', amt: amt}; } else { cashDetail.push({desc: desc, amt: amt}); } }
+  function addRemit(party, amt, isSummary, dir, last5, extra){ if(!(amt>0)) return; offsetSeen = true; extra=extra||{}; var sd=splitPartyDoc(party,extra.docNo); var rec = {party: sd.party || '今日已沖帳匯款（凌越）', docNo: sd.docNo, amt: amt, dir: dir || '匯入', last5: String(last5||extra.last5||'').replace(/\D/g,'').slice(-5), period: extra.period||'', discount: moneyVal(extra.discount), reason: extra.reason||'', source: extra.source||''}; if(isSummary){ remitSummary = rec; } else { remitDetail.push(rec); } }
+  function addCheque(party, amt, isSummary, extra){ if(!(amt>0)) return; offsetSeen = true; extra=extra||{}; var sd=splitPartyDoc(party,extra.docNo); var rec={party:sd.party||'今日已沖帳支票（凌越）',docNo:sd.docNo,amt:amt,dir:extra.dir||'收到',reason:extra.reason||'',source:extra.source||''}; if(isSummary){chequeSummary=rec;}else{chequeDetail.push(rec);} }
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line || /^SP_/i.test(line) || line.indexOf('===') === 0 || /^[【\[]/.test(line) || /^(沖銷總額|分項欄位|連線：|SSLIP|今天：|鎖定資料庫|對照基準|已送剪貼簿|去第二棟|看完按|今日沖銷合計)/.test(line)) continue;
+    var dtm=line.match(/^結算日期\s+(\d{2,3})\/(\d{1,2})\/(\d{1,2})$/); if(dtm){ pasteDate=dtm[1]+'/'+('0'+dtm[2]).slice(-2)+'/'+('0'+dtm[3]).slice(-2); continue; }
+    var stm=line.match(/^今日統計\s+(銷貨|銷退|淨銷貨|進貨|進退|淨進貨)\s+(-?[\d,]+)筆\s+未稅\s+(-?[\d,]+)\s+稅額\s+(-?[\d,]+)\s+含稅\s+(-?[\d,]+)$/); if(stm){ var stObj={count:lyMoney(stm[2]),net:lyMoney(stm[3]),tax:lyMoney(stm[4]),gross:lyMoney(stm[5])}; if(stm[1]==='淨銷貨')statNetSales=stObj; if(stm[1]==='淨進貨')statNetPurch=stObj; continue; }
+    var mtm=line.match(/^本月累計\s+(淨銷貨|淨進貨)\s+(-?[\d,]+)筆\s+未稅\s+(-?[\d,]+)\s+稅額\s+(-?[\d,]+)\s+含稅\s+(-?[\d,]+)$/); if(mtm){ if(mtm[1]==='淨銷貨' && lyMonthSales===null) lyMonthSales=lyMoney(mtm[3]); if(mtm[1]==='淨進貨' && lyMonthPurch===null) lyMonthPurch=lyMoney(mtm[3]); continue; }
+    var sm=line.match(/^今日已沖帳\s+現金\s+(-?[\d,]+)\s+匯款\s+(-?[\d,]+)(?:\s+支票\s+(-?[\d,]+))?$/); if(sm){ addCash('今日已沖帳收現（凌越）',lyMoney(sm[1]),true); addRemit('今日已沖帳匯款（凌越）',lyMoney(sm[2]),true,'匯入',''); if(sm[3])addCheque('今日已沖帳支票（凌越）',lyMoney(sm[3]),true); continue; }
+    var labeled={period:'',discount:0,last5:''};
+    var lineCore=line.replace(/(?:期別|備註期別)\s*[:：]?\s*(\d{2,3}\/\d{1,2}|\d{6,7})/,function(m,p1){labeled.period=p1;return ' ';})
+      .replace(/(?:折讓金額|折讓)\s*[:：]?\s*(-?[\d,]+(?:\.\d+)?)/,function(m,p1){labeled.discount=lyMoney(p1);return ' ';})
+      .replace(/(?:末五碼|末5碼)\s*[:：]?\s*(\d{5})/,function(m,p1){labeled.last5=p1;return ' ';})
+      .replace(/\s+/g,' ').trim();
+    var pm=lineCore.match(/^今日已沖帳\s+進貨付款\s*(現金|匯款|支票)\s+單號\s+(\S+)(?:\s+(?:廠商\s+)?(.+?))?\s+(-?[\d,]+(?:\.\d+)?)$/);
+    if(pm){ var pmAmt=Math.abs(lyMoney(pm[4])); var pmParty=(pm[3]||'').trim()||'進貨廠商'; offsetSeen=true;
+      if(pm[1]==='現金'){ purchPayCash.push({docNo:pm[2],party:pmParty,amt:pmAmt,period:labeled.period}); }
+      else if(pm[1]==='匯款') addRemit(pmParty,pmAmt,false,'匯出',labeled.last5,{docNo:pm[2],period:labeled.period,discount:labeled.discount,last5:labeled.last5,reason:'進貨付款匯款（凌越）',source:'凌越進貨付款'});
+      else addCheque(pmParty,pmAmt,false,{docNo:pm[2],dir:'付出',reason:'進貨付款支票（凌越）',source:'凌越進貨付款'});
+      continue; }
+    var dm=lineCore.match(/^今日已沖帳\s+(銷退退款現金|進退退款現金|銷退退款匯款|進退退款匯款|銷退退款支票|進退退款支票|現金|匯款|支票)\s+單號\s+(\S+)(?:\s+(?:客戶\s+)?(.+?))?\s+(-?[\d,]+(?:\.\d+)?)$/); if(dm){ var dmCust=(dm[3]||'').trim(); var dmAmt=lyMoney(dm[4]); if(dm[1]==='銷退退款現金'||(/現金$/.test(dm[1])&&dmAmt<0)){ offsetSeen=true; salesRefundCash.push({docNo:dm[2],party:dmCust||'現金客',amt:Math.abs(dmAmt),period:labeled.period}); } else if(/現金$/.test(dm[1])) addCash('單號 '+dm[2]+(dmCust?' '+dmCust:'')+(dm[1]!=='現金'?' '+dm[1]:''), dmAmt, false); else if(/支票$/.test(dm[1])) addCheque(dmCust, dmAmt, false, {docNo:dm[2]}); else addRemit(dmCust, dmAmt, false, '匯入', labeled.last5, {docNo:dm[2],period:labeled.period,discount:labeled.discount,last5:labeled.last5}); continue; }
+    var parts = line.split(/\t|\s+/);
+    var tag = (parts[0] || '').trim();
+    var tagU = tag.toUpperCase();
+    if (line.indexOf('零用金') !== -1 && /結餘|餘額/.test(line)) {
+      document.getElementById('prevBalance').value = lyLastMoney(line);
+      continue;
+    }
+    if (tagU === 'MONTH_SALES') { lyMonthSales = lyMoney(parts[1]); continue; }
+    if (tagU === 'MONTH_PURCH') { lyMonthPurch = lyMoney(parts[1]); continue; }
+    // SQL 匯出格式：CASH_OFFSET 單號 客戶 金額 ／ CASH_OFFSET 金額
+    if (/^(CASH_OFFSET|OFFSET_CASH|TODAY_OFFSET_CASH|TODAY_CASH_OFFSET)$/.test(tagU)) {
+      if (parts.length >= 4) addCash(parts[2] + ' (' + parts[1] + ') 今日已沖帳收現', lyMoney(parts[3]), false);
+      else addCash('今日已沖帳收現（凌越）', lyMoney(parts[1]), true);
+      continue;
+    }
+    // SQL 匯出格式：REMIT_OFFSET 單號 客戶 金額 [末五碼] ／ REMIT_OFFSET 金額
+    if (/^(REMIT_OFFSET|OFFSET_REMIT|TODAY_OFFSET_REMIT|TODAY_REMIT_OFFSET|BANK_OFFSET)$/.test(tagU)) {
+      if (parts.length >= 4) { var rExtra={docNo:parts[1],period:labeled.period,discount:labeled.discount,last5:labeled.last5}; for(var rp=4;rp<parts.length;rp++){ var tk2=parts[rp]; if(/^(\d{2,3}\/\d{1,2}|\d{6,7})$/.test(tk2)) rExtra.period=tk2; else if(/^\d{5}$/.test(tk2)&&!rExtra.last5) rExtra.last5=tk2; else if(/^-?[\d,]+$/.test(tk2)) rExtra.discount=lyMoney(tk2); } addRemit(parts[2], lyMoney(parts[3]), false, '匯入', rExtra.last5, rExtra); }
+      else addRemit('今日已沖帳匯款（凌越）', lyMoney(parts[1]), true, '匯入', '');
+      continue;
+    }
+    // 中文列：今日已沖帳 現金 20526 ／ 已沖帳 匯款 客戶 單號 10000 ／ 現金沖帳… ／ 匯款沖帳…
+    if (/已沖帳|沖帳/.test(line)) {
+      var hasCash = /現金|收現/.test(line);
+      var hasRemit = /匯款|轉帳|銀行/.test(line);
+      var hasCheque = /支票|票據/.test(line);
+      if (hasCash && hasRemit) {
+        var mc = line.match(/(?:現金|收現)\s*[:：]?\s*(-?[\d,]+(?:\.\d+)?)/);
+        var mr = line.match(/(?:匯款|轉帳|銀行)\s*[:：]?\s*(-?[\d,]+(?:\.\d+)?)/);
+        if (mc) addCash('今日已沖帳收現（凌越）', lyMoney(mc[1]), true);
+        if (mr) addRemit('今日已沖帳匯款（凌越）', lyMoney(mr[1]), true, '匯入', '');
+        continue;
+      }
+      if (hasCash || hasRemit || hasCheque) {
+        var amt = lyLastMoney(line);
+        var descTokens = [];
+        for (var t = 0; t < parts.length; t++) {
+          var tk = parts[t];
+          if (/已沖帳|沖帳|現金|收現|匯款|轉帳|銀行|支票|票據|今日|合計|總額|總計|總數/.test(tk)) continue;
+          if (/^-?[\d,]+(?:\.\d+)?$/.test(tk) && lyMoney(tk) === amt) continue;
+          descTokens.push(tk);
+        }
+        var isSum = /合計|總額|總計|總數/.test(line) || descTokens.length === 0;
+        var dirOut = /匯出|付出|付款/.test(line) ? '匯出' : '匯入';
+        if (hasCheque && !hasCash && !hasRemit) addCheque(descTokens.join(' ') || '今日已沖帳支票（凌越）', amt, isSum, {});
+        else if (hasCash) addCash((descTokens.join(' ') ? descTokens.join(' ') + ' ' : '') + '今日已沖帳收現', amt, isSum);
+        else addRemit(descTokens.join(' ') || '今日已沖帳匯款（凌越）', amt, isSum, dirOut, labeled.last5, labeled);
+        continue;
+      }
+      // 只寫已沖帳、沒分現金/匯款：不猜、不進現金
+      offsetSeen = true; offsetUnsplit += lyLastMoney(line); continue;
+    }
+    // 彙總列備援（只當合計，明細存在時不用，避免重複）
+    if (/今日實收現金|實收現金合計|現金收入合計/.test(line)) { addCash('今日已沖帳收現（凌越）', lyLastMoney(line), true); continue; }
+    if (/今日匯款收入|匯款收入合計|今日匯入合計/.test(line)) { addRemit('今日已沖帳匯款（凌越）', lyLastMoney(line), true, '匯入', ''); continue; }
+    // 進貨/銷貨明細：只做統計與內外帳，不直接進現金
+    if (parts.length >= 7 && (tag==='0'||tag==='2') && /^\d{6,}$/.test(parts[1]||'')) {
+      var isPurch = (tag === '0');
+      var docNo = (parts[1] || '').trim();
+      var cust = (parts[2] || '').trim() || (isPurch ? '進貨廠商' : '現金客');
+      var net = lyMoney(parts[3]);
+      var tax = lyMoney(parts[4]);
+      var gross = lyMoney(parts[5]) || (net + tax);
+      var paid = lyMoney(parts[6]);
+      var unpaid = Math.max(0, gross - paid);
+      var invNo = (parts[7] || '').trim();
+      // 第9/10欄可帶現金沖帳/匯款沖帳金額；或第9欄寫付款方式（現金/匯款）
+      var cashOff = 0, remitOff = 0;
+      if (parts.length >= 10 && /^-?[\d,]+(?:\.\d+)?$/.test(parts[8]) && /^-?[\d,]+(?:\.\d+)?$/.test(parts[9])) {
+        cashOff = lyMoney(parts[8]); remitOff = lyMoney(parts[9]);
+      } else if (/現金|收現/.test(parts[8] || '')) { cashOff = paid; }
+      else if (/匯款|轉帳|銀行/.test(parts[8] || '')) { remitOff = paid; }
+      var obj = { docNo: docNo, cat: isPurch ? '進貨' : '銷貨', cust: cust, note: '凌越SQL匯入', net: net, tax: tax, gross: gross, paidCash: paid, unpaid: unpaid, invNo: invNo };
+      if (isPurch) {
+        totalPurch += net; purchItems.push(obj);
+        if (remitOff > 0) addRemit(cust, remitOff, false, '匯出', '', {docNo:docNo});
+      } else {
+        totalSales += net; salesItems.push(obj);
+        if (cashOff > 0) addCash(cust + ' (' + docNo + ') 今日已沖帳收現', cashOff, false);
+        if (remitOff > 0) addRemit(cust, remitOff, false, '匯入', '', {docNo:docNo});
+      }
+    }
+  }
+  if (pasteDate) { document.getElementById('cashDate').value = pasteDate; updatePaperTitle(pasteDate); document.getElementById('bankDate').value = pasteDate; }
+  var allItems = salesItems.concat(purchItems);
+  if (allItems.length === 0 && !offsetSeen && !statNetSales && !statNetPurch) { alert('沒有辨識到有效單據列，請確認已貼上凌越進銷貨與今日已沖帳文字喔！'); return; }
+  // v30 現金收入只留正數；負數明細／合計歸銷退退款支出，不在收入區扣、不重複
+  cashDetail.filter(function(x){return x.amt<0;}).forEach(function(x){ var sd=splitIncomeDesc(x.desc); salesRefundCash.push({docNo:sd.docNo||'',party:sd.customer||'現金客',amt:Math.abs(x.amt),period:''}); });
+  if(!cashDetail.length&&cashSummary&&cashSummary.amt<0) salesRefundCash.push({docNo:'',party:'現金客',amt:Math.abs(cashSummary.amt),period:''});
+  var cashIns = cashDetail.filter(function(x){return x.amt>0;});
+  if(!cashIns.length&&cashSummary&&cashSummary.amt>0) cashIns=[cashSummary];
+  var cashTotal = 0; for (var q = 0; q < cashIns.length; q++) cashTotal += cashIns[q].amt;
+  var inBody = document.getElementById('inRows');
+  inBody.innerHTML = '';
+  for (var c = 0; c < cashIns.length; c++) addCashRow('inRows', cashIns[c].desc, cashIns[c].amt);
+  while (inBody.children.length < 8) addCashRow('inRows');
+  // 匯款：填匯款欄＋加入匯款統計，不進現金；重貼先清掉舊的自動匯款，避免重複
+  var remitIns = remitDetail.length ? remitDetail : (remitSummary ? [remitSummary] : []);
+  var remitInTotal = 0, remitOutTotal = 0;
+  for (var r2 = 0; r2 < remitIns.length; r2++) { if (remitIns[r2].dir === '匯出') remitOutTotal += remitIns[r2].amt; else remitInTotal += remitIns[r2].amt; }
+  var todayStr = document.getElementById('cashDate').value;
+  bankList = bankList.filter(function(x){ return !(x.dateStr === todayStr && (x.source === '凌越今日已沖帳' || x.source === '凌越進貨付款')); });
+  var dupUsedManual={};
+  for (var b = 0; b < remitIns.length; b++) {
+    var lingRec=normalizeBank({dateStr: todayStr, remitDate: todayStr, docNo: remitIns[b].docNo||'', dir: remitIns[b].dir, party: remitIns[b].party, period: remitIns[b].period||'', amount: remitIns[b].amt, discount: remitIns[b].discount||0, reason: remitIns[b].reason || '今日已沖帳匯款（凌越）', last5: remitIns[b].last5 || '', matched: false, handler: '', source: remitIns[b].source || '凌越今日已沖帳'});
+    for(var mi=0;mi<bankList.length;mi++){
+      var mx=bankList[mi];
+      if(dupUsedManual[mi]||bankIsLingyue(mx))continue;
+      if(mx.archived&&!mx.dupMerged)continue;
+      if(!bankSameDup(mx,lingRec))continue;
+      if(mx.archived&&mx.dupMerged){ bankMergeManualIntoLingyue(lingRec,mx); dupUsedManual[mi]=true; break; }
+      if(bankDupConfirm(mx,lingRec)){
+        bankMergeManualIntoLingyue(lingRec,mx);
+        mx.archived=true; mx.dupMerged=true; mx.mergedInto=lingRec.docNo||lingRec.party;
+        dupUsedManual[mi]=true;
+      }
+      break;
+    }
+    bankList.push(lingRec);
+  }
+  localStorage.setItem('my_cash_bank', JSON.stringify(bankList));
+  var chequeIns = chequeDetail.length ? chequeDetail : (chequeSummary ? [chequeSummary] : []);
+  var chequeTotal = 0; for (var cq=0;cq<chequeIns.length;cq++) chequeTotal += chequeIns[cq].amt;
+  chequeListData = chequeListData.filter(function(x){ return !(x.dateStr===todayStr && (x.source==='凌越今日已沖帳' || x.source==='凌越進貨付款')); });
+  for (var cb=0;cb<chequeIns.length;cb++) chequeListData.push(normalizeCheque({dateStr:todayStr,docNo:chequeIns[cb].docNo||'',party:chequeIns[cb].party,amount:chequeIns[cb].amt,dir:chequeIns[cb].dir||'收到',reason:chequeIns[cb].reason||'',handler:'',source:chequeIns[cb].source||'凌越今日已沖帳'}));
+  localStorage.setItem('my_cash_cheques', JSON.stringify(chequeListData));
+  var kc=document.getElementById('kpiChequeOffset'); if(kc) kc.textContent=fmtMoney(chequeTotal);
+  if (remitIns.length) {
+    document.getElementById('bankDate').value = todayStr;
+    document.getElementById('bankDocNo').value=''; document.getElementById('bankParty').value=''; document.getElementById('bankAmount').value='';
+    document.getElementById('bankReason').value='凌越匯款已逐筆拆進下方清單共'+remitIns.length+'筆，請逐筆補末五碼／當責，勿再按加入';
+  }
+  // 進銷貨統計與內外帳（只貼已沖帳時不動原本進銷貨）
+  if (allItems.length) {
+    var innerBody = document.getElementById('innerRows');
+    innerBody.innerHTML = '';
+    for (var s2 = 0; s2 < salesItems.length; s2++) { addInnerRow(salesItems[s2]); innerBody.lastElementChild.style.backgroundColor = '#f0fdf4'; }
+    for (var p2 = 0; p2 < purchItems.length; p2++) { addInnerRow(purchItems[p2]); innerBody.lastElementChild.style.backgroundColor = '#eff6ff'; }
+    rebuildOuterFromInner();
+    document.getElementById('inSalesToday').value = totalSales;
+    document.getElementById('inPurchaseToday').value = totalPurch;
+  }
+  if (statNetSales) document.getElementById('inSalesToday').value = statNetSales.net;
+  if (statNetPurch) document.getElementById('inPurchaseToday').value = statNetPurch.net;
+  if (lyMonthSales !== null || lyMonthPurch !== null) saveLyMonthOverride(lyMonthSales, lyMonthPurch, document.getElementById('cashDate').value);
+  /* v30 進貨付款＋銷退退款現金進支出區：重貼先清舊自動筆（已封存的不復活），手工同金額日期跳重複確認；收入只留正數，帳面應收只扣一次 */
+  var purchPayTotal=0, purchPayKept=0, refundTotal=0, refundKept=0;
+  var autoCashOuts=purchPayCash.map(function(x){return {docNo:x.docNo,party:x.party,amt:x.amt,period:x.period||'',cat:'進貨貨款',source:'凌越進貨付款',reason:'進貨付款現金（凌越）單號 '+x.docNo};})
+    .concat(salesRefundCash.map(function(x){return {docNo:x.docNo,party:x.party,amt:x.amt,period:x.period||'',cat:'銷退退款',source:'凌越銷退退款',reason:'銷退退款現金（凌越）單號 '+x.docNo};}));
+  if (offsetSeen) {
+    var archivedAutoDoc={};
+    expenseList.forEach(function(x){ if(x.dateStr===todayStr&&(x.source==='凌越進貨付款'||x.source==='凌越銷退退款')&&x.archived&&x.docNo)archivedAutoDoc[x.source+'|'+x.docNo]=true; });
+    expenseList = expenseList.filter(function(x){ return !(x.dateStr===todayStr && (x.source==='凌越進貨付款'||x.source==='凌越銷退退款') && !x.archived); });
+    var dupUsedManualExp={};
+    for (var pp=0; pp<autoCashOuts.length; pp++) {
+      if (autoCashOuts[pp].docNo&&archivedAutoDoc[autoCashOuts[pp].source+'|'+autoCashOuts[pp].docNo]) continue;
+      var lingExp=normalizeExpense({serial:nextExpenseSerial(),dateStr:todayStr,cat:autoCashOuts[pp].cat,payee:autoCashOuts[pp].party,reason:autoCashOuts[pp].reason,period:autoCashOuts[pp].period||'',amount:autoCashOuts[pp].amt,hasVoucher:true,voucherType:'凌越單據',handler:'',reviewer:'',source:autoCashOuts[pp].source,docNo:autoCashOuts[pp].docNo,updatedAt:new Date().toISOString()});
+      for(var emi=0;emi<expenseList.length;emi++){
+        var emx=expenseList[emi];
+        if(dupUsedManualExp[emi]||expIsLingyue(emx))continue;
+        if(emx.archived&&!emx.dupMerged)continue;
+        if(!expSameDup(emx,lingExp))continue;
+        if(emx.archived&&emx.dupMerged){ expMergeManualIntoLingyue(lingExp,emx); dupUsedManualExp[emi]=true; break; }
+        if(expDupConfirm(emx,lingExp)){
+          expMergeManualIntoLingyue(lingExp,emx);
+          emx.archived=true; emx.dupMerged=true; emx.mergedInto=lingExp.docNo||lingExp.payee;
+          emx.history=emx.history||[]; emx.history.push({action:'封存',by:'重複合併（以凌越為主）',at:new Date().toISOString()});
+          emx.updatedAt=new Date().toISOString(); expTombAdd(emx,'重複合併');
+          dupUsedManualExp[emi]=true;
+        }
+        break;
+      }
+      expenseList.push(lingExp); if(lingExp.source==='凌越銷退退款'){refundTotal+=lingExp.amount; refundKept++;}else{purchPayTotal+=lingExp.amount; purchPayKept++;}
+    }
+    expenseList=dedupeExpenses(expenseList);
+    localStorage.setItem('my_cash_expenses', JSON.stringify(expenseList));
+    refreshExpenseOutRows();
+  }
+  recalcAll();
+  renderWizardStats();
+  var os = document.getElementById('offsetStats');
+  if (os) os.innerHTML = '<span class="stat">今日已沖帳收現 ' + fmtMoney(cashTotal) + '（' + cashIns.length + '筆，進現金）</span><span class="stat">今日已沖帳匯款 ' + fmtMoney(remitInTotal) + '（' + remitIns.length + '筆，已填匯款欄，不進現金）</span><span class="stat">今日已沖帳支票 ' + fmtMoney(chequeTotal) + '（' + chequeIns.length + '筆，不進抽屜現金）</span>' + (purchPayKept ? '<span class="stat">進貨付款現金支出 ' + fmtMoney(purchPayTotal) + '（' + purchPayKept + '筆，已進支出區）</span>' : '') + (refundKept ? '<span class="stat">銷退退款現金支出 ' + fmtMoney(refundTotal) + '（' + refundKept + '筆，已進支出區，收入只留正數）</span>' : '');
+  var warn = '';
+  if (!offsetSeen) warn = '\n⚠️ 沒抓到「今日已沖帳」：現金先歸 0，沒有拿銷貨/進貨金額充數，請補貼今日已沖帳列。';
+  if (offsetUnsplit > 0) warn += '\n⚠️ 有已沖帳 ' + fmtMoney(offsetUnsplit) + ' 沒分現金/匯款，沒有放進現金，請確認後分開貼。';
+  alert('✅ 分流完成！結算日期 ' + document.getElementById('cashDate').value + (pasteDate ? '（已自動對齊補抓日期）' : '（貼上沒帶日期，用畫面日期）') + '\n• 【銷貨統計】' + (statNetSales?statNetSales.count:salesItems.length) + ' 筆（未稅：' + fmtMoney(statNetSales?statNetSales.net:totalSales) + (statNetSales?'，含稅：'+fmtMoney(statNetSales.gross):'') + '）\n• 【進貨統計】' + (statNetPurch?statNetPurch.count:purchItems.length) + ' 筆（未稅：' + fmtMoney(statNetPurch?statNetPurch.net:totalPurch) + (statNetPurch?'，含稅：'+fmtMoney(statNetPurch.gross):'') + '）\n• 【今日已沖帳收現】' + cashIns.length + ' 筆，共 ' + fmtMoney(cashTotal) + '（進現金/零用金）\n• 【今日已沖帳匯款】' + remitIns.length + ' 筆，匯入 ' + fmtMoney(remitInTotal) + (remitOutTotal ? '、匯出 ' + fmtMoney(remitOutTotal) : '') + '（已逐筆拆進匯款清單，不進現金）\n• 【今日已沖帳支票】' + chequeIns.length + ' 筆，共 ' + fmtMoney(chequeTotal) + '（不進抽屜現金）' + (purchPayKept ? '\n• 【進貨付款現金支出】' + purchPayKept + ' 筆，共 ' + fmtMoney(purchPayTotal) + '（已進支出區，扣抽屜現金）' : '') + (refundKept ? '\n• 【銷退退款現金支出】' + refundKept + ' 筆，共 ' + fmtMoney(refundTotal) + '（已進支出區，收入只留正數）' : '') + warn);
+}
+// ==================== 第 9 張卡片（共 12 張）：超級算盤與短溢差額紅綠燈裁判官 ====================
+function fmtMoney(n) {
+  var num = Math.round(Number(String(n===undefined||n===null?'':n).replace(/,/g,'')) || 0);
+  var sign = num < 0 ? '-' : '';
+  return sign + 'NT$' + Math.abs(num).toLocaleString('en-US');
+}
+function updatePrintSheet(calc){
+  var el=document.getElementById('printSheet'); if(!el||!calc) return;
+  var today=document.getElementById('cashDate').value;
+  var banks=bankList.filter(function(x){return x.dateStr===today&&!x.archived;});
+  var cheques=chequeListData.filter(function(x){return x.dateStr===today&&!x.archived;});
+  var bankIn=0,bankOut=0,disc=0; banks.forEach(function(x){ if(x.dir==='匯出')bankOut+=x.amount; else bankIn+=x.amount; disc+=x.discount||0; });
+  var chequeTotal=0; cheques.forEach(function(x){chequeTotal+=x.amount;});
+  var owner1=document.getElementById('cashOwner1').value||'未填寫';
+  var owner2=document.getElementById('cashOwner2').value||'未填寫';
+  function rowsFrom(tbodyId){
+    var out=[]; document.querySelectorAll('#'+tbodyId+' tr').forEach(function(tr){
+      var ins=tr.querySelectorAll('input'); var vals=[];
+      ins.forEach(function(inp){vals.push(inp.value.trim());});
+      if(vals.some(function(v){return v&&v!=='0';})) out.push(vals);
+    }); return out;
+  }
+  var inRows=rowsFrom('inRows'), outRows=rowsFrom('outRows');
+  var denomRows=[]; document.querySelectorAll('.denom-inp').forEach(function(inp){ var c=parseInt(inp.value,10)||0; if(c>0) denomRows.push([inp.getAttribute('data-denom')+' 元',c,fmtMoney(c*parseInt(inp.getAttribute('data-denom'),10))]); });
+  var h='<div class="print-page"><div class="print-page-title">第一頁｜彙總＋現金明細＋點鈔</div><table class="print-tbl"><tbody>'
+    +'<tr><th>前一天結餘</th><td class="money-cell">'+fmtMoney(calc.prevBal)+'</td><th>今日收現（收入正數）</th><td class="money-cell">'+fmtMoney(calc.inSum)+'</td><th>今日支出</th><td class="money-cell">'+fmtMoney(calc.outSum)+'</td><th>帳面應收</th><td class="money-cell">'+fmtMoney(calc.expected)+'</td></tr>'
+    +'<tr><th>實算點鈔</th><td class="money-cell">'+fmtMoney(calc.actualSum)+'</td><th>短溢</th><td class="money-cell">'+fmtMoney(calc.diff)+(calc.diff===0?'（吻合）':(calc.diff<0?'（短少）':'（溢收）'))+'</td><th>點鈔當責</th><td>'+escHtml(owner1)+'</td><th>覆盤當責</th><td>'+escHtml(owner2)+'</td></tr>'
+    +'</tbody></table>';
+  h+='<div class="print-section-title">現金收入單筆明細（銷貨沖銷，只列正數收入；銷退退款／進貨付款列支出明細）</div>';
+  if(inRows.length){ h+='<table class="print-tbl"><thead><tr><th style="width:28%">銷貨沖銷單號</th><th style="width:44%">客戶／項目</th><th style="width:28%">金額</th></tr></thead><tbody>';
+    inRows.forEach(function(r){h+='<tr><td>'+escHtml(r[0]||'')+'</td><td>'+escHtml(r[1]||'')+'</td><td class="money-cell">'+fmtMoney(moneyVal(r[2]))+'</td></tr>';});
+    h+='<tr><th colspan="2">現金收入合計（正數）</th><td class="money-cell">'+fmtMoney(calc.inSum)+'</td></tr></tbody></table>';
+  } else h+='<div class="print-empty">今日無現金收入</div>';
+  h+='<div class="print-section-title">支出單筆明細（進貨沖銷）</div>';
+  if(outRows.length){ h+='<table class="print-tbl"><thead><tr><th style="width:24%">進貨沖銷單號／流水號</th><th style="width:28%">對象</th><th style="width:24%">用途／原因</th><th style="width:24%">金額</th></tr></thead><tbody>';
+    outRows.forEach(function(r){h+='<tr><td>'+escHtml(r[0]||'')+'</td><td>'+escHtml(r[1]||'')+'</td><td>'+escHtml(r[2]||'')+'</td><td class="money-cell">'+fmtMoney(moneyVal(r[3]))+'</td></tr>';});
+    h+='<tr><th colspan="3">支出合計</th><td class="money-cell">'+fmtMoney(calc.outSum)+'</td></tr></tbody></table>';
+  } else h+='<div class="print-empty">今日無支出</div>';
+  h+='<div class="print-section-title">點鈔明細</div>';
+  if(denomRows.length){ h+='<table class="print-tbl"><thead><tr><th>面額</th><th>張數／個數</th><th>小計</th></tr></thead><tbody>';
+    denomRows.forEach(function(r){h+='<tr><td>'+escHtml(r[0])+'</td><td>'+r[1]+'</td><td class="money-cell">'+r[2]+'</td></tr>';});
+    h+='<tr><th colspan="2">實算點鈔合計</th><td class="money-cell">'+fmtMoney(calc.actualSum)+'</td></tr></tbody></table>';
+  } else h+='<div class="print-empty">點鈔未填</div>';
+  h+='</div><div class="print-page print-page2"><div class="print-page-title">第二頁｜匯款＋支票單筆（只印末五碼）</div>';
+  h+='<div class="print-denom">匯款匯入 '+fmtMoney(bankIn)+'／匯出 '+fmtMoney(bankOut)+'／折讓合計 '+fmtMoney(disc)+'　｜　支票合計 '+fmtMoney(chequeTotal)+'</div>';
+  h+='<div class="print-section-title">匯款單筆明細（逐筆，不合計成一筆）</div>';
+  if(banks.length){
+    h+='<table class="print-tbl"><thead><tr><th style="width:11%">匯款日</th><th style="width:16%">沖銷單號（進／銷）</th><th style="width:20%">對象（誰）</th><th style="width:9%">期別</th><th style="width:13%">金額</th><th style="width:9%">折讓</th><th style="width:8%">末五碼</th><th style="width:9%">當責</th><th style="width:5%">對帳</th></tr></thead><tbody>';
+    banks.forEach(function(x){ var per=normalizePeriodMonth(x.period||''); /* v31 期別統一月份 */ h+='<tr><td>'+escHtml(x.remitDate||x.dateStr)+'</td><td>'+escHtml((x.dir==='匯出'?'進貨 ':'銷貨 ')+(x.docNo||''))+'</td><td>'+escHtml(x.dir+' '+x.party)+'</td><td>'+escHtml(per)+'</td><td class="money-cell">'+fmtMoney(x.amount)+'</td><td class="money-cell">'+fmtMoney(x.discount||0)+'</td><td>'+escHtml(String(x.last5||'').slice(-5))+'</td><td>'+escHtml(x.handler||'')+'</td><td>'+(x.matched?'✓':'')+'</td></tr>'; });
+    h+='</tbody></table>';
+  } else h+='<div class="print-empty">今日無匯款</div>';
+  h+='<div class="print-section-title">支票單筆明細</div>';
+  if(cheques.length){
+    h+='<table class="print-tbl"><thead><tr><th style="width:14%">日期</th><th style="width:24%">支票單號</th><th style="width:34%">對象（誰）</th><th style="width:16%">金額</th><th style="width:12%">當責</th></tr></thead><tbody>';
+    cheques.forEach(function(x){ h+='<tr><td>'+escHtml(x.dateStr)+'</td><td>'+escHtml(x.docNo||'')+'</td><td>'+escHtml(x.party)+'</td><td class="money-cell">'+fmtMoney(x.amount)+'</td><td>'+escHtml(x.handler||'')+'</td></tr>'; });
+    h+='</tbody></table>';
+  } else h+='<div class="print-empty">今日無支票</div>';
+  h+='</div>';
+  el.innerHTML=h;
+}
+function sumColumnInputs(tbodyId) {
+  var inputs = document.querySelectorAll('#' + tbodyId + ' input.num-inp');
+  var total = 0;
+  for (var i = 0; i < inputs.length; i++) total += moneyVal(inputs[i].value);
+  return total;
+}
+
+function recalcAll() {
+  var inSum = sumColumnInputs('inRows');
+  var outSum = sumColumnInputs('outRows');
+  document.getElementById('inSumCell').textContent = fmtMoney(inSum);
+  document.getElementById('outSumCell').textContent = fmtMoney(outSum);
+
+  var denomInputs = document.querySelectorAll('.denom-inp');
+  var actualSum = 0;
+  for (var i = 0; i < denomInputs.length; i++) {
+    var dVal = parseInt(denomInputs[i].getAttribute('data-denom'), 10);
+    var cnt = parseInt(denomInputs[i].value, 10) || 0;
+    var sub = dVal * cnt;
+    actualSum += sub;
+    document.getElementById('sub-' + dVal).textContent = fmtMoney(sub);
+  }
+  document.getElementById('actualSumCell').textContent = fmtMoney(actualSum);
+
+  var prevBal = moneyVal(document.getElementById('prevBalance').value);
+  var expected = prevBal + inSum - outSum;
+  var diff = actualSum - expected;
+
+  document.getElementById('boxInTotal').textContent = fmtMoney(inSum);
+  document.getElementById('boxOutTotal').textContent = fmtMoney(outSum);
+  document.getElementById('boxExpected').textContent = fmtMoney(expected);
+
+  var banner = document.getElementById('diffBanner');
+  if (diff === 0) {
+    banner.className = 'diff-banner st-ok';
+    banner.textContent = '🟢 帳目完全吻合！實算金額：' + fmtMoney(actualSum) + ' ｜ 短溢差額：NT$0';
+  } else {
+    banner.className = 'diff-banner st-err';
+    var tag = diff < 0 ? '短少' : '溢收';
+    banner.textContent = '🔴 帳目有差額（' + tag + ' ' + fmtMoney(Math.abs(diff)) + '）！實算：' + fmtMoney(actualSum) + ' vs 應收：' + fmtMoney(expected);
+  }
+
+  var pettyPrev = prevBal, pettyOut = outSum, pettyIn = inSum, pettyActual = actualSum, pettyExpected = expected, pettyDiff = diff;
+  var salesToday = moneyVal(document.getElementById('inSalesToday').value);
+  var purchToday = moneyVal(document.getElementById('inPurchaseToday').value);
+  ['prevBalance','inSalesToday','inPurchaseToday'].forEach(function(id){ var e=document.getElementById(id); if(e&&document.activeElement!==e&&e.value!=='') formatMoneyInput(e); });
+  document.getElementById('kpiTodaySales').textContent = fmtMoney(salesToday);
+  var _kc=document.getElementById('kpiCashOffset'); if(_kc) _kc.textContent = fmtMoney(inSum);
+  var _kch=document.getElementById('kpiChequeOffset'); if(_kch){var _ct=0; chequeListData.forEach(function(x){if(x.dateStr===document.getElementById('cashDate').value&&!x.archived)_ct+=x.amount;}); _kch.textContent=fmtMoney(_ct);}
+  var _kr=document.getElementById('kpiRemitOffset'); if(_kr){var _rt=0; bankList.forEach(function(x){if(x.dateStr===document.getElementById('cashDate').value&&!x.archived&&x.dir==='匯入')_rt+=x.amount;}); _kr.textContent=fmtMoney(_rt);}
+  document.getElementById('kpiTodayPurchase').textContent = fmtMoney(purchToday);
+
+  var curDate = document.getElementById('cashDate').value;
+  var ym = curDate.slice(0, 6);
+  var mSales = salesToday, mPurch = purchToday;
+  for (var j = 0; j < cashLogs.length; j++) {
+    if (cashLogs[j].dateStr && cashLogs[j].dateStr.indexOf(ym) === 0 && cashLogs[j].dateStr !== curDate) {
+      mSales += parseFloat(String(cashLogs[j].salesToday).replace(/,/g, '')) || 0;
+      mPurch += parseFloat(String(cashLogs[j].purchaseToday).replace(/,/g, '')) || 0;
+    }
+  }
+  /* v24：有凌越本月累計就直接覆蓋，不加今日、不被定時 recalc 蓋回舊加總 */
+  var ov = (lyMonthOverride && lyMonthOverride.ym === ym) ? lyMonthOverride : null;
+  var salesNote = document.getElementById('monthSalesNote');
+  var purchNote = document.getElementById('monthPurchNote');
+  if (ov && ov.sales !== null && ov.sales !== undefined) { mSales = ov.sales; if (salesNote) salesNote.textContent = '✅ 凌越貼上直接覆蓋（不加今日）'; }
+  else if (salesNote) salesNote.textContent = '舊邏輯：本機紀錄加總（貼凌越後直接覆蓋）';
+  if (ov && ov.purch !== null && ov.purch !== undefined) { mPurch = ov.purch; if (purchNote) purchNote.textContent = '✅ 凌越貼上直接覆蓋（不加今日）'; }
+  else if (purchNote) purchNote.textContent = '舊邏輯：本機紀錄加總（貼凌越後直接覆蓋）';
+  document.getElementById('kpiMonthSales').textContent = fmtMoney(mSales);
+  document.getElementById('kpiMonthPurchase').textContent = fmtMoney(mPurch);
+
+  var _calc={ inSum: inSum, outSum: outSum, prevBal: prevBal, expected: expected, actualSum: actualSum, diff: diff, salesToday: salesToday, purchToday: purchToday, pettyPrev: pettyPrev, pettyOut: pettyOut, pettyIn: pettyIn, pettyExpected: pettyExpected, pettyActual: pettyActual, pettyDiff: pettyDiff };
+  updatePrintSheet(_calc);
+  return _calc;
+}
+// ==================== 第 10 張卡片（共 12 張）：ISO雙當責防漏鎖與三本帳資料打包 ====================
+function collectRowsText(tbodyId) {
+  var rows = document.querySelectorAll('#' + tbodyId + ' tr');
+  var arr = [];
+  for (var i = 0; i < rows.length; i++) {
+    var ins = rows[i].querySelectorAll('input');
+    if (tbodyId === 'inRows' && ins.length >= 3 && (ins[0].value.trim() || ins[1].value.trim() || ins[2].value)) {
+      var inLabel = [ins[0].value.trim(), ins[1].value.trim()].filter(Boolean).join(' ');
+      arr.push((inLabel || '未命名') + ':' + moneyVal(ins[2].value));
+    } else if (ins.length >= 4 && (ins[0].value.trim() || ins[3].value)) {
+      arr.push(ins[0].value.trim()+' '+ins[1].value.trim()+' '+ins[2].value.trim() + ':' + moneyVal(ins[3].value));
+    } else if (ins.length >= 2 && (ins[0].value.trim() || ins[1].value)) {
+      arr.push((ins[0].value.trim() || '未命名') + ':' + (ins[1].value || '0'));
+    }
+  }
+  return arr.join('、');
+}
+
+function collectAllThreeBooks() {
+  var o1 = document.getElementById('cashOwner1').value.trim();
+  var o2 = document.getElementById('cashOwner2').value.trim();
+  if (!o1 || !o2) {
+    alert('⚠️【ISO 雙當責防漏鎖】請務必填寫「👤 關帳點鈔當責」與「🤝 複核覆盤當責」兩人姓名，才能存檔與列印喔！');
+    if (!o1) document.getElementById('cashOwner1').focus();
+    else document.getElementById('cashOwner2').focus();
+    return null;
+  }
+  localStorage.setItem('my_cash_owner1', o1);
+  localStorage.setItem('my_cash_owner2', o2);
+
+  var calc = recalcAll();
+  /* v31 存檔防呆：明細有金額合計卻 0 時，直接讀畫面明細格重算帶入 */
+  var _domIn=sumColumnInputs('inRows'), _domOut=sumColumnInputs('outRows');
+  if(!calc.inSum&&_domIn) calc.inSum=_domIn;
+  if(!calc.outSum&&_domOut) calc.outSum=_domOut;
+  if(!calc.salesToday) calc.salesToday=moneyVal(document.getElementById('inSalesToday').value)||moneyVal((document.getElementById('kpiTodaySales')||{}).textContent);
+  if(!calc.purchToday) calc.purchToday=moneyVal(document.getElementById('inPurchaseToday').value)||moneyVal((document.getElementById('kpiTodayPurchase')||{}).textContent);
+  calc.expected=calc.prevBal+calc.inSum-calc.outSum; calc.diff=calc.actualSum-calc.expected;
+  calc.pettyIn=calc.inSum; calc.pettyOut=calc.outSum; calc.pettyExpected=calc.expected; calc.pettyDiff=calc.diff;
+  var info = getTodayRocInfo();
+  var dateStr = document.getElementById('cashDate').value.trim() || info.dateStr;
+
+  document.getElementById('printOwner1').textContent = o1;
+  document.getElementById('printOwner2').textContent = o2;
+  document.getElementById('printSaveTime').textContent = info.timeStr;
+
+  var inDetail = collectRowsText('inRows');
+  var outDetail = collectRowsText('outRows');
+  var dNotes = [];
+  var dInputs = document.querySelectorAll('.denom-inp');
+  for (var d = 0; d < dInputs.length; d++) {
+    if (parseInt(dInputs[d].value, 10) > 0) {
+      dNotes.push(dInputs[d].getAttribute('data-denom') + '元x' + dInputs[d].value + '張');
+    }
+  }
+  var wizardNote = ' ｜ 【防呆支出】' + expenseList.filter(function(x){return x.dateStr===dateStr&&!x.archived;}).map(function(x){return x.serial+' '+normalizeCat(x.cat)+' '+x.payee+' '+(x.reason||'')+' '+(x.period||'')+' '+(x.carNo||'')+' '+x.amount+' 憑證'+(x.hasVoucher?x.voucherType:'無/'+x.noVoucherWhy+'/證明簽名')+' 發票'+(x.hasInvoice?x.invoiceNo:'無')+' 經手'+x.handler+' 覆盤'+x.reviewer;}).join('；') + ' ｜ 【匯款單筆】' + bankList.filter(function(x){return x.dateStr===dateStr&&!x.archived;}).map(function(x){return (x.remitDate||x.dateStr)+' '+(x.docNo||'')+' '+x.dir+' '+x.party+' 期別'+(x.period||'')+' '+x.amount+' 折讓'+(x.discount||0)+' 末五碼'+(x.last5||'未填')+' 當責'+(x.handler||'')+' '+(x.matched?'已對帳':'未對帳');}).join('；') + ' ｜ 【支票單筆】' + chequeListData.filter(function(x){return x.dateStr===dateStr&&!x.archived;}).map(function(x){return (x.docNo||'')+' '+x.party+' '+x.amount+' 當責'+(x.handler||'');}).join('；') + ' ｜ 【月結發票】' + monthlyInvoiceList.map(function(x){var r=normalizeMonthly(Object.assign({},x));return r.vendor+' '+r.period+' '+(r.invoiceDate?'發票日期'+r.invoiceDate+' ':'')+r.status+(r.status==='已收到'?'（'+(r.receivedBy||r.handler||'')+' '+(r.receivedAt||r.receivedDate||'')+'）':'')+' 發票'+r.invoiceNo+' 凌越'+(r.lyNo||'')+' 未稅'+r.net+' 稅金'+r.tax+' 完稅'+r.amount;}).join('；');
+  var detailNote = '【收】' + (inDetail || '無') + ' ｜ 【支】' + (outDetail || '無') + ' ｜ 【鈔】' + (dNotes.join(',') || '無') + wizardNote;
+
+  var cashRec = {
+    status: (calc.diff === 0) ? '🟢 帳目吻合 (NT$0)' : ('🔴 短溢差額 (' + calc.diff + ')'),
+    dateStr: dateStr, saveTime: info.timeStr,
+    prevBal: String(calc.prevBal), inTotal: String(calc.inSum), outTotal: String(calc.outSum),
+    expected: String(calc.expected), actual: String(calc.actualSum), diff: String(calc.diff),
+    salesToday: String(calc.salesToday), purchaseToday: String(calc.purchToday),
+    owner1: o1, owner2: o2, detailNote: detailNote + ' ｜ 【零用金】前日' + calc.pettyPrev + ' 支' + calc.pettyOut + ' 補' + calc.pettyIn + ' 實算' + calc.pettyActual + ' 差' + calc.pettyDiff,
+    pettyPrev: String(calc.pettyPrev), pettyOut: String(calc.pettyOut), pettyIn: String(calc.pettyIn), pettyExpected: String(calc.pettyExpected), pettyActual: String(calc.pettyActual), pettyDiff: String(calc.pettyDiff), archived: '', archivedBy: '', archivedAt: ''
+  };
+
+  var innerList = [];
+  var outerList = [];
+  var iRows = document.querySelectorAll('#innerRows tr');
+  for (var i = 0; i < iRows.length; i++) {
+    var ins = iRows[i].querySelectorAll('input');
+    if (ins.length < 10) continue;
+    var docNo = ins[0].value.trim(), cat = ins[1].value.trim(), cust = ins[2].value.trim(), note = ins[3].value.trim();
+    var net = String(moneyVal(ins[4].value)), tax = String(moneyVal(ins[5].value)), gross = String(moneyVal(ins[6].value));
+    var paid = String(moneyVal(ins[7].value)), unpaid = String(moneyVal(ins[8].value)), invNo = ins[9].value.trim();
+    if (!cust && moneyVal(gross) === 0) continue;
+    innerList.push([dateStr, docNo, cat, cust, note, net, tax, gross, paid, unpaid, invNo, o1]);
+    if (invNo && cat.indexOf('銷') !== -1) {
+      var taxType = (moneyVal(tax) > 0) ? '應稅(5%)' : '免稅/零稅';
+      outerList.push([dateStr, invNo, cust, taxType, net, tax, gross, docNo, o1]);
+    }
+  }
+
+  return { cash: cashRec, innerList: innerList, outerList: outerList };
+}
+// ==================== 第 11 張卡片（共 12 張）：三本帳雲端同步與自動抓昨日結餘 ====================
+async function syncCashFromCloud() {
+  var st = document.getElementById('cloudStatus');
+  try {
+    var resp = await fetch(CASH_API_URL + '?t=' + Date.now(), { redirect: 'follow' });
+    var list = await resp.json();
+    if (Array.isArray(list)) {
+      var localMap = {};
+      for (var i = 0; i < cashLogs.length; i++) localMap[cashLogs[i].dateStr] = cashLogs[i];
+      for (var j = 0; j < list.length; j++) {
+        list[j]=repairCashLog(list[j]);
+        var dKey = list[j].dateStr;
+        var _loc=localMap[dKey]?repairCashLog(localMap[dKey]):null;
+        if (_loc && ((pendingDateLocks[dKey] && (Date.now() - pendingDateLocks[dKey] < 300000)) || (moneyVal(list[j].inTotal)===0&&moneyVal(_loc.inTotal)>0) || (moneyVal(list[j].salesToday)===0&&moneyVal(_loc.salesToday)>0) || (moneyVal(list[j].purchaseToday)===0&&moneyVal(_loc.purchaseToday)>0))) {
+          /* v31：雲端舊列合計 0 不蓋掉本機已存的收入/銷貨/進貨 */
+          if(moneyVal(list[j].inTotal)===0&&moneyVal(_loc.inTotal)>0) list[j].inTotal=_loc.inTotal;
+          if(moneyVal(list[j].outTotal)===0&&moneyVal(_loc.outTotal)>0) list[j].outTotal=_loc.outTotal;
+          if(moneyVal(list[j].salesToday)===0&&moneyVal(_loc.salesToday)>0) list[j].salesToday=_loc.salesToday;
+          if(moneyVal(list[j].purchaseToday)===0&&moneyVal(_loc.purchaseToday)>0) list[j].purchaseToday=_loc.purchaseToday;
+          if(pendingDateLocks[dKey] && (Date.now() - pendingDateLocks[dKey] < 300000)) list[j]=_loc;
+        }
+      }
+      /* 本機有、雲端還沒有的日期列保留，不被整包同步洗掉 */
+      var _cloudDates={}; list.forEach(function(r){_cloudDates[r.dateStr]=1;});
+      cashLogs.forEach(function(r){ if(r.dateStr&&!_cloudDates[r.dateStr]) list.push(repairCashLog(r)); });
+      var archivedMap = getLocalMap('my_cash_archived');
+      var deletedMap = getLocalMap('my_cash_deleted');
+      list = list.filter(function(r) { return !deletedMap[r.dateStr]; });
+      for (var a = 0; a < list.length; a++) if (archivedMap[list[a].dateStr]) { list[a].archived = '1'; list[a].archivedBy = archivedMap[list[a].dateStr].by || ''; list[a].archivedAt = archivedMap[list[a].dateStr].at || ''; }
+      list.sort(function(a, b) { return String(a.dateStr).localeCompare(String(b.dateStr)); });
+      cashLogs = list;
+      localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+      renderCashTable();
+
+      var curDate = document.getElementById('cashDate').value;
+      var prevInp = document.getElementById('prevBalance');
+      if (prevInp && (prevInp.value === '0' || prevInp.value === '')) {
+        for (var k = cashLogs.length - 1; k >= 0; k--) {
+          if (cashLogs[k].dateStr < curDate && cashLogs[k].expected) {
+            prevInp.value = parseFloat(String(cashLogs[k].expected).replace(/,/g, '')) || 0;
+            break;
+          }
+        }
+      }
+      recalcAll();
+      if (st) { st.textContent = '✅ 已與 Google 試算表三本雲端帳本全自動同步！（所有手機與電腦即時一致）'; st.style.color = '#15803d'; }
+    }
+  } catch (e) {
+    if (st) { st.textContent = '⚠️ 目前為離線模式（資料已存在本機，恢復網路後將自動同步）'; st.style.color = '#b45309'; }
+  }
+}
+
+async function pushThreeBooksToCloud(pack, action) {
+  var st = document.getElementById('cloudStatus');
+  if (st) { st.textContent = '⏳ 正在將現金點鈔＋內帳＋外帳寫入 Google 試算表...'; st.style.color = '#0369a1'; }
+  try {
+    var payload = Object.assign({}, pack, { action: action || 'upsert' });
+    var url = CASH_API_URL + '?payload=' + encodeURIComponent(JSON.stringify(payload)) + '&t=' + Date.now();
+    var resp = await fetch(url, { redirect: 'follow' });
+    var resJson = await resp.json();
+    if (resJson && resJson.ok && st) {
+      st.textContent = '✅ 已永久鎖定儲存至 Google 試算表三本帳本！（所有裝置已同步）';
+      st.style.color = '#15803d';
+    }
+  } catch (e) {
+    if (st) { st.textContent = '⚠️ 雲端寫入異常，請檢查網路連線'; st.style.color = '#dc2626'; }
+  }
+}
+// ==================== 第 12 張卡片（共 12 張）：歷史總表渲染與內外帳Excel匯出 ====================
+function renderCashTable() {
+  var tbody = document.getElementById('cashLogBody');
+  document.getElementById('cashLogCount').textContent = cashLogs.filter(function(r){ return !!r.archived === showArchived; }).length;
+  fitCashColumns();
+  tbody.innerHTML = '';
+  for (var i = cashLogs.length - 1; i >= 0; i--) {
+    (function(idx) {
+      var r = repairCashLog(cashLogs[idx]);
+      if (!!r.archived !== showArchived) return;
+      var tr = document.createElement('tr');
+      var diffVal = parseFloat(String(r.diff).replace(/,/g, '')) || 0;
+      var tdSt = document.createElement('td');
+      tdSt.style.fontWeight = 'bold';
+      tdSt.style.backgroundColor = (diffVal === 0) ? '#86efac' : '#fca5a5';
+      tdSt.textContent = r.status || (diffVal === 0 ? '🟢 帳目吻合 (NT$0)' : ('🔴 短溢差額 (' + r.diff + ')'));
+      tr.appendChild(tdSt);
+
+      var cols = [
+        r.dateStr, r.saveTime, fmtMoney(r.prevBal), fmtMoney(r.inTotal),
+        fmtMoney(r.outTotal), fmtMoney(r.expected), fmtMoney(r.actual), fmtMoney(r.diff),
+        fmtMoney(r.salesToday), fmtMoney(r.purchaseToday), r.owner1, r.owner2
+      ];
+      for (var c = 0; c < cols.length; c++) {
+        var td = document.createElement('td');
+        td.textContent = cols[c];
+        tr.appendChild(td);
+      }
+
+      var tdOp = document.createElement('td');
+      tdOp.className = 'no-print';
+      var actions = document.createElement('span');
+      actions.className = 'row-actions';
+      var archiveBtn = document.createElement('button');
+      archiveBtn.className = 'btn-gray';
+      archiveBtn.textContent = r.archived ? '還原' : '封存';
+      archiveBtn.onclick = async function() {
+        var who = askOperator((r.archived ? '還原' : '封存') + '「' + r.dateStr + '」這筆');
+        if (!who || !verifyAdminPassword()) return;
+        var archivedMap = getLocalMap('my_cash_archived');
+        if (r.archived) { r.archived=''; r.archivedBy=''; r.archivedAt=''; delete archivedMap[r.dateStr]; }
+        else { r.archived='1'; r.archivedBy=who; r.archivedAt=getTodayRocInfo().timeStr; archivedMap[r.dateStr]={by:who,at:r.archivedAt}; }
+        setLocalMap('my_cash_archived', archivedMap);
+        pendingDateLocks[r.dateStr] = Date.now();
+        localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+        renderCashTable(); recalcAll();
+        await pushThreeBooksToCloud({ cash: r, innerList: new Array(), outerList: new Array() }, 'upsert');
+      };
+      actions.appendChild(archiveBtn);
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn-gray';
+      delBtn.style.background = '#fee2e2';
+      delBtn.style.color = '#dc2626';
+      delBtn.textContent = '刪除';
+      delBtn.onclick = async function() {
+        var who = askOperator('永久刪除「' + r.dateStr + '」這筆');
+        if (!who || !verifyAdminPassword()) return;
+        if (!confirm('確定永久刪除「' + r.dateStr + '」嗎？\n操作人：' + who + '\n刪掉就找不回來。')) return;
+        if (!confirm('再確認一次：真的永久刪除？')) return;
+        var deletedMap = getLocalMap('my_cash_deleted');
+        deletedMap[r.dateStr] = { by: who, at: getTodayRocInfo().timeStr };
+        setLocalMap('my_cash_deleted', deletedMap);
+        cashLogs.splice(idx, 1);
+        localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+        renderCashTable(); recalcAll();
+        await pushThreeBooksToCloud({ dateStr: r.dateStr }, 'delete');
+      };
+      actions.appendChild(delBtn);
+      tdOp.appendChild(actions);
+      tr.appendChild(tdOp);
+      tbody.appendChild(tr);
+    })(i);
+  }
+}
+
+async function saveCashOnly() {
+  var pack = collectAllThreeBooks();
+  if (!pack) return false;
+  var rec = pack.cash;
+  var found = false;
+  for (var i = 0; i < cashLogs.length; i++) {
+    if (cashLogs[i].dateStr === rec.dateStr) { cashLogs[i] = rec; found = true; break; }
+  }
+  if (!found) cashLogs.push(rec);
+  pendingDateLocks[rec.dateStr] = Date.now();
+  localStorage.setItem('my_cash_logs', JSON.stringify(cashLogs));
+  renderCashTable();
+  recalcAll();
+  await pushThreeBooksToCloud(pack, 'upsert');
+  return true;
+}
+
+async function saveAndPrintCash() {
+  var ok = await saveCashOnly();
+  if (!ok) return;
+  updatePrintSheet(recalcAll());
+  setTimeout(function() { window.print(); }, 200);
+}
+window.addEventListener('beforeprint', function(){ try{ updatePrintSheet(recalcAll()); }catch(e){} });
+
+function triggerXlsDownload(headers, rowsData, filename) {
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"></head><body><table border="1"><tr>';
+  for (var h = 0; h < headers.length; h++) html += '<th style="background:#1e293b;color:#ffffff;">' + headers[h] + '</th>';
+  html += '</tr>';
+  for (var i = 0; i < rowsData.length; i++) {
+    html += '<tr>';
+    for (var c = 0; c < rowsData[i].length; c++) html += '<td style="mso-number-format:\'\\@\';">' + (rowsData[i][c] || '') + '</td>';
+    html += '</tr>';
+  }
+  html += '</table></body></html>';
+  var blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadCashXls() {
+  var headers = ['1.帳務對齊狀態','2.結算日期','3.關帳時間','4.前一天結餘','5.當天現金收入','6.當天現金支出','7.結餘（帳面應收金額）','8.點鈔實算金額','9.短溢差額','10.今日銷貨總額','11.今日進貨總額','12.關帳點鈔當責','13.複核覆盤當責','14.收支與面額明細'];
+  var rows = [];
+  for (var i = 0; i < cashLogs.length; i++) {
+    var r = cashLogs[i];
+    rows.push([r.status, r.dateStr, r.saveTime, r.prevBal, r.inTotal, r.outTotal, r.expected, r.actual, r.diff, r.salesToday, r.purchaseToday, r.owner1, r.owner2, r.detailNote]);
+  }
+  triggerXlsDownload(headers, rows, '明鎰每日現金與銷進貨總表_' + new Date().toISOString().slice(0, 10) + '.xls');
+}
+
+function exportSubTableXls(type) {
+  var pack = collectAllThreeBooks();
+  if (!pack) return;
+  if (type === 'inner') {
+    var h1 = ['日期(民國)','單據編號','類別','對象/客戶','摘要說明','未稅金額','稅額','含稅總額','已沖帳總額','未清月結','發票號碼','登帳當責'];
+    triggerXlsDownload(h1, pack.innerList, '明鎰內帳流水帳_' + pack.cash.dateStr.replace(/\//g, '') + '.xls');
+  } else {
+    var h2 = ['日期(民國)','憑證字軌/發票號碼','買受人/客戶簡稱','課稅別','銷售額(未稅)','營業稅額(5%)','含稅總計','單據編號','登帳當責'];
+    triggerXlsDownload(h2, pack.outerList, '明鎰外帳記帳士報表_' + pack.cash.dateStr.replace(/\//g, '') + '.xls');
+  }
+}
+</script>
+
+<!-- 明鎰共通：財財跑跑等待 + 本機PaddleOCR橋 + 日期轉盤/手KEY -->
+<style>
+#caicaiLoader{position:fixed;inset:0;background:rgba(245,245,240,.92);z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;font-family:"Microsoft JhengHei",sans-serif}
+#caicaiLoader.on{display:flex}
+#caicaiLoader .dog{font-size:84px;animation:caicaiRun .45s infinite alternate ease-in-out}
+#caicaiLoader .bar{width:min(320px,80vw);height:18px;background:#E3E7E4;border-radius:999px;overflow:hidden;margin-top:14px}
+#caicaiLoader .bar i{display:block;height:100%;width:45%;background:#5B7A96;border-radius:999px;animation:caicaiBar 1s infinite alternate ease-in-out}
+#caicaiLoader .txt{font-size:24px;font-weight:900;color:#2C3E50;margin-top:12px}
+@keyframes caicaiRun{from{transform:translateX(-38px) rotate(-5deg)}to{transform:translateX(38px) rotate(5deg)}}
+@keyframes caicaiBar{from{transform:translateX(-20px)}to{transform:translateX(190px)}}
+.roc-manual{display:block;width:100%;margin-top:6px;padding:12px;border:2px solid #5B7A96;border-radius:10px;font-size:19px;font-weight:900;background:#fff;color:#1F2D3A;box-sizing:border-box}
+@media print{#caicaiLoader,.roc-manual{display:none!important}}
+</style>
+<div id="caicaiLoader" aria-live="polite"><div class="dog">🐶</div><div class="txt">財財跑跑中…</div><div class="bar"><i></i></div></div>
+<script>
+window.showCaicai=function(t){var e=document.getElementById('caicaiLoader');if(e){e.querySelector('.txt').textContent=t||'財財跑跑中…';e.classList.add('on');}};
+window.hideCaicai=function(){var e=document.getElementById('caicaiLoader');if(e)e.classList.remove('on');};
+(function(){var f=window.fetch;if(f&&!f._caicai){var w=function(){showCaicai();return f.apply(this,arguments).then(function(r){hideCaicai();return r;},function(e){hideCaicai();throw e;});};w._caicai=1;window.fetch=w;}
+window.addEventListener('load',function(){showCaicai('財財跑跑載入中…');setTimeout(hideCaicai,650);});
+function rocFromIso(v,type){if(!v)return '';var p=v.split(/[-T:]/);var y=parseInt(p[0],10)-1911;if(type==='month')return y+'/'+p[1];var s=y+'/'+p[1]+'/'+p[2];if(type==='datetime-local'&&p[3])s+=' '+p[3]+':'+p[4];return s;}
+function isoFromRoc(v,type){v=(v||'').trim().replace(/[年月]/g,'/').replace(/日/g,'');var m=v.match(/^(\d{2,3})\/(\d{1,2})(?:\/(\d{1,2}))?(?:\s+(\d{1,2}):(\d{2}))?$/);if(!m)return null;var y=parseInt(m[1],10);if(y<1000)y+=1911;var mo=('0'+m[2]).slice(-2);if(type==='month')return y+'-'+mo;var d=('0'+(m[3]||'1')).slice(-2);var s=y+'-'+mo+'-'+d;if(type==='datetime-local')s+='T'+('0'+(m[4]||'9')).slice(-2)+':'+(m[5]||'00');return s;}
+function attachRoc(el){if(el.dataset.rocDone)return;el.dataset.rocDone=1;var inp=document.createElement('input');inp.className='roc-manual no-print';inp.placeholder=el.type==='month'?'手KEY民國年月：115/11':'手KEY民國日期：115/12/22';inp.value=rocFromIso(el.value,el.type);el.insertAdjacentElement('afterend',inp);
+el.addEventListener('change',function(){inp.value=rocFromIso(el.value,el.type);});
+inp.addEventListener('change',function(){var iso=isoFromRoc(inp.value,el.type);if(!iso){inp.style.borderColor='#dc2626';alert('日期格式請打 115/12/22，月份打 115/11');return;}inp.style.borderColor='#5B7A96';el.value=iso;inp.value=rocFromIso(iso,el.type);el.dispatchEvent(new Event('change',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}));});}
+function scanDates(){document.querySelectorAll('input[type="date"],input[type="month"],input[type="datetime-local"]').forEach(attachRoc);}
+document.addEventListener('DOMContentLoaded',scanDates);setTimeout(scanDates,300);setInterval(scanDates,3000);
+window.mingyiOcr=async function(dataUrl){showCaicai('財財跑跑抓字中…');try{var r=await fetch('http://127.0.0.1:8765/ocr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl})});if(!r.ok)throw new Error('OCR '+r.status);var d=await r.json();return d.texts||d.rec_texts||[];}finally{hideCaicai();}};
+window.mingyiOcrText=async function(dataUrl){var t=await window.mingyiOcr(dataUrl);return t.join('\n');};
+})();
+</script>
+<style>@media print{@page{size:A4 portrait;margin:7mm}body{font-size:20px!important}.sheet-paper{width:100%!important}.cash-tbl td,.cash-tbl th{font-size:19px!important;padding:9px 6px!important;white-space:normal!important;overflow:visible!important}.sum-cell .n{font-size:30px!important}.diff-banner{font-size:24px!important}}</style>
+<script>
+(function(){
+ var box=document.querySelector('.sum-box');
+ if(box){var d=document.createElement('div');d.className='sum-grid';d.innerHTML='<div class="sum-cell"><div class="t">應收</div><div class="n" id="rowExpected">NT$0</div></div><div class="sum-cell"><div class="t">實算</div><div class="n" id="rowActual">NT$0</div></div><div class="sum-cell"><div class="t">溢收／短少</div><div class="n" id="rowDiff">NT$0</div></div>';box.appendChild(d);
+ var btns=document.createElement('div');btns.className='no-print';btns.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';btns.innerHTML='<button type="button" class="btn btn-blue" onclick="downloadCashXls()">⬇️ 本機下載 Excel</button><button type="button" class="btn btn-green" onclick="downloadCashJson()">⬇️ JSON 還原檔</button><label class="btn btn-gray" style="cursor:pointer">📂 JSON 還原<input type="file" accept=".json" style="display:none" onchange="restoreCashJson(this.files[0])"></label><button type="button" class="btn btn-blue" onclick="ocrExpensePhoto()">🐶 支出照片 OCR 抓字</button>';box.appendChild(btns);}
+ window.downloadCashJson=function(){var data={logs:JSON.parse(localStorage.getItem('my_cash_logs')||'[]'),expenses:JSON.parse(localStorage.getItem('my_cash_expenses')||'[]'),bank:JSON.parse(localStorage.getItem('my_cash_bank')||'[]'),monthly:JSON.parse(localStorage.getItem('my_cash_monthly_invoices')||'[]')};var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='明鎰現金還原_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+ window.restoreCashJson=function(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.logs)localStorage.setItem('my_cash_logs',JSON.stringify(d.logs));if(d.expenses)localStorage.setItem('my_cash_expenses',JSON.stringify(d.expenses));if(d.bank)localStorage.setItem('my_cash_bank',JSON.stringify(d.bank));if(d.monthly)localStorage.setItem('my_cash_monthly_invoices',JSON.stringify(d.monthly));alert('還原好了，請重新整理');}catch(e){alert('JSON不對');}};r.readAsText(f);};
+ window.ocrExpensePhoto=async function(){var inp=document.getElementById('expPhoto');if(!inp||!inp.files||!inp.files[0]){alert('先選支出照片');return;}var r=new FileReader();r.onload=async function(){try{var txt=await mingyiOcrText(r.result);var reason=document.getElementById('expReason');if(reason)reason.value=txt.split('\n').slice(0,3).join(' ');alert('OCR抓字好了');}catch(e){alert('本機OCR沒連上：請先開 mingyi_ocr_server.py');}};r.readAsDataURL(inp.files[0]);};
+ setInterval(function(){try{var c=recalcAll();var f=function(id,v){var e=document.getElementById(id);if(e)e.textContent=fmtMoney(v);};f('rowExpected',c.expected);f('rowActual',c.actualSum);f('rowDiff',c.diff);}catch(e){}},1500);
+})();
+</script><style>
+.edge-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:9999;width:52px;height:96px;border-radius:14px;border:2px solid #5B7A96;background:rgba(91,122,150,.92);color:#fff;font-size:34px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}
+.edge-arrow.show{display:block}
+#edgeLeft{left:6px}#edgeRight{right:6px}
+.edge-arrow:active{background:#334155}
+table.log-tbl thead th{position:sticky;top:0;z-index:5;background:#e8eef3}
+table.log-tbl th:first-child,table.log-tbl td:first-child{position:sticky;left:0;z-index:4;background:#fff;box-shadow:2px 0 4px rgba(0,0,0,.12)}
+table.log-tbl thead th:first-child{z-index:6;background:#e8eef3}
+@media print{.edge-arrow{display:none!important}}
+</style>
+<button type="button" class="edge-arrow" id="edgeLeft" aria-label="表格向左拉">◀</button>
+<button type="button" class="edge-arrow" id="edgeRight" aria-label="表格向右拉">▶</button>
+<script>
+(function(){
+ var activeBox=null;
+ function boxes(){return Array.prototype.slice.call(document.querySelectorAll('.edge-scroll-box'));}
+ function update(){
+   var show=false;
+   var best=null,bestDist=1e9;
+   boxes().forEach(function(b){
+     var r=b.getBoundingClientRect();
+     if(r.bottom>80 && r.top<window.innerHeight-40 && b.scrollWidth>b.clientWidth+4){ var d=Math.abs((r.top+r.bottom)/2-window.innerHeight/2); if(d<bestDist){bestDist=d;best=b;} show=true; }
+   });
+   if(best)activeBox=best;
+   document.getElementById('edgeLeft').classList.toggle('show',show);
+   document.getElementById('edgeRight').classList.toggle('show',show);
+ }
+ function move(dir){if(activeBox)activeBox.scrollBy({left:dir*Math.max(320,activeBox.clientWidth*0.7),behavior:'smooth'});}
+ document.getElementById('edgeLeft').onclick=function(){move(-1);};
+ document.getElementById('edgeRight').onclick=function(){move(1);};
+ window.addEventListener('scroll',update,{passive:true});
+ window.addEventListener('resize',update);
+ document.addEventListener('click',function(){setTimeout(update,100);});
+ setInterval(update,800); update();
+})();
+</script>
+
+<script>
+/* ===== v23 現金連棟同步：支出/匯款/月結發票/支票 -> 總倉庫操作紀錄 ===== */
+var CASH_BRIDGE_URL='https://script.google.com/macros/s/AKfycbzUaLRpdXSuZaLCGPzoIxSt92H1U38J_VMOPO8aEwrf7FIDv70FdMUGI9AUxbrGEajPHg/exec';
+var CASH_SYNC_TYPES={
+  expense:{key:'my_cash_expenses',label:'支出',action:'現金支出變更',get:function(){return expenseList;},set:function(v){expenseList=v;}},
+  bank:{key:'my_cash_bank',label:'匯款單筆',action:'現金匯款變更',get:function(){return bankList;},set:function(v){bankList=v;}},
+  monthly:{key:'my_cash_monthly_invoices',label:'月結發票',action:'現金月結發票變更',get:function(){return monthlyInvoiceList;},set:function(v){monthlyInvoiceList=v;}},
+  cheque:{key:'my_cash_cheques',label:'支票',action:'現金支票變更',get:function(){return chequeListData;},set:function(v){chequeListData=v;}}
+};
+var CASH_PENDING_KEY='my_cash_pending_sync_v1';
+var cashSyncBusy=false, cashSyncReady=false;
+var cashSnapshot={};
+function cashHash(str){var h=5381;for(var i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return h.toString(36);}
+function cashStripPhoto(rec){var c={};Object.keys(rec||{}).forEach(function(k){if(k!=='photoData')c[k]=rec[k];});if(rec&&rec.photoData)c.photoLocal=true;return c;}
+function cashRecordId(type,rec){
+  if(rec&&rec.syncId)return String(rec.syncId);
+  var r=rec||{},seed='';
+  if(type==='expense')seed=[r.dateStr,r.serial,r.cat,r.payee,r.amount,r.reason].join('|');
+  else if(type==='bank')seed=[r.dateStr,r.docNo,r.dir,r.party,r.amount,r.period].join('|');
+  else if(type==='monthly')seed=[r.vendor,r.period,r.invoiceNo,r.lyNo,r.amount].join('|');
+  else seed=[r.dateStr,r.docNo,r.party,r.amount].join('|');
+  return 'cash-'+type+'-'+cashHash(seed);
+}
+function cashEnsureIds(type,list){(list||[]).forEach(function(r){if(r&&!r.syncId)r.syncId=cashRecordId(type,r);});return list;}
+function cashContentHash(type,rec){var c=cashStripPhoto(rec);delete c.syncId;return cashHash(JSON.stringify(c));}
+function cashSnapshotOf(type,list){var m={};(list||[]).forEach(function(r){m[cashRecordId(type,r)]=cashContentHash(type,r);});return m;}
+function cashPendingLoad(){try{var v=JSON.parse(localStorage.getItem(CASH_PENDING_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function cashPendingSave(list){try{localStorage.setItem(CASH_PENDING_KEY,JSON.stringify(list));}catch(e){}}
+function cashOperator(){try{return localStorage.getItem('mingyi_operator_name')||(document.getElementById('cashOwner1')||{}).value||'門市後勤';}catch(e){return '門市後勤';}}
+function cashNowStamp(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return (d.getFullYear()-1911)+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+function cashBuildEvent(type,rec){
+  var id=cashRecordId(type,rec);
+  var payload={eventId:'ev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),
+    type:'cash-'+type,recordId:id,contentHash:cashContentHash(type,rec),
+    record:cashStripPhoto(rec),updatedAt:new Date().toISOString()};
+  payload.record.syncId=id;
+  return {eventId:payload.eventId,queuedAt:payload.updatedAt,
+    row:[cashNowStamp(),cashOperator(),CASH_SYNC_TYPES[type].action,id,JSON.stringify(payload)]};
+}
+function cashQueueRecord(type,rec){
+  var ev=cashBuildEvent(type,rec),pending=cashPendingLoad();
+  pending.push(ev);cashPendingSave(pending);
+  cashSyncStatus('⏳ '+CASH_SYNC_TYPES[type].label+'已存本機，正在同步總倉庫…（待同步 '+pending.length+' 筆）');
+  return cashFlushPending();
+}
+function cashBridgeList(sheet){
+  return fetch(CASH_BRIDGE_URL+'?action=list&sheet='+encodeURIComponent(sheet))
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(d){if(!d||!Array.isArray(d.values))throw new Error('橋樑回傳格式不對');return d.values;});
+}
+function cashBridgeAppend(sheet,row){
+  var u=CASH_BRIDGE_URL+'?action=append&sheet='+encodeURIComponent(sheet)+'&row='+encodeURIComponent(JSON.stringify(row));
+  return fetch(u,{mode:'no-cors'}).then(function(){return true;}).catch(function(){return false;});
+}
+function cashEventInRows(rows,eventId){return (rows||[]).some(function(r){return r&&String(r[4]||'').indexOf(eventId)>=0;});}
+function cashSyncStatus(msg){var el=(typeof document!=='undefined')&&document.getElementById('cashSyncStatus');if(el)el.textContent=msg;}
+async function cashFlushPending(){
+  if(cashSyncBusy)return {pending:cashPendingLoad().length};
+  var pending=cashPendingLoad();if(!pending.length)return {pending:0};
+  cashSyncBusy=true;var confirmed=0;
+  try{
+    var rowsBefore=null;try{rowsBefore=await cashBridgeList('操作紀錄');}catch(e){}
+    var still=[];
+    for(var i=0;i<pending.length;i++){
+      var ev=pending[i];
+      if(rowsBefore&&cashEventInRows(rowsBefore,ev.eventId)){confirmed++;continue;}
+      var ok=false;try{ok=await cashBridgeAppend('操作紀錄',ev.row);}catch(e){}
+      if(!ok){still.push(ev);continue;}
+      var verified=false;
+      try{var rowsAfter=await cashBridgeList('操作紀錄');verified=cashEventInRows(rowsAfter,ev.eventId);if(verified)rowsBefore=rowsAfter;}catch(e){}
+      if(verified)confirmed++;else still.push(ev);
+    }
+    cashPendingSave(still);
+    if(still.length)cashSyncStatus('⚠️ 已存本機，總倉庫還沒確認（待同步 '+still.length+' 筆），網路好了開頁自動補送，不會不見。');
+    else cashSyncStatus('✅ 已同步到總倉庫，換裝置打開看得到同一份。');
+    return {confirmed:confirmed,pending:still.length};
+  }finally{cashSyncBusy=false;}
+}
+function cashReplayRows(rows){
+  var latest={},applied=0;
+  (rows||[]).slice(1).forEach(function(r){
+    if(!r||r.length<5)return;
+    var payload=null;try{payload=JSON.parse(String(r[4]||''));}catch(e){return;}
+    if(!payload||String(payload.type||'').indexOf('cash-')!==0||!payload.recordId||!payload.record)return;
+    latest[payload.recordId]=payload;applied++;
+  });
+  /* v27 封存不復活：待同步事件未落地前、或本機紀錄比總倉庫事件新時，讀回舊事件不覆蓋本機（封存以最後一列為準） */
+  var pendingIds={};cashPendingLoad().forEach(function(ev){try{var pp=JSON.parse(String((ev.row||[])[4]||''));if(pp&&pp.recordId)pendingIds[pp.recordId]=true;}catch(e){}});
+  Object.keys(CASH_SYNC_TYPES).forEach(function(type){
+    var cfg=CASH_SYNC_TYPES[type],local=cashEnsureIds(type,cfg.get()||[]),byId={};
+    local.forEach(function(r){byId[r.syncId]=r;});
+    Object.keys(latest).forEach(function(id){
+      var p=latest[id];if(p.type!=='cash-'+type)return;
+      if(pendingIds[id]&&byId[id])return;
+      var localT=byId[id]?(Date.parse(byId[id].updatedAt||byId[id].createdAt||'')||0):0;
+      var payT=Date.parse((p.record&&p.record.updatedAt)||p.updatedAt||'')||0;
+      if(byId[id]&&localT>payT)return;
+      var rec=Object.assign({},p.record);rec.syncId=id;
+      if(byId[id]&&byId[id].photoData&&!rec.photoData)rec.photoData=byId[id].photoData;
+      byId[id]=rec;
+    });
+    var merged=Object.keys(byId).map(function(id){return byId[id];});
+    if(type==='expense'&&typeof dedupeExpenses==='function')merged=dedupeExpenses(merged);
+    cfg.set(merged);
+    try{localStorage.setItem(cfg.key,JSON.stringify(merged));}catch(e){}
+    cashSnapshot[type]=cashSnapshotOf(type,merged);
+  });
+  return {applied:applied,latest:latest};
+}
+function cashQueueLocalMissing(latest){
+  var queued=0;
+  /* v27：總倉庫已封存的支出流水號，舊裝置舊本機資料不上傳復活 */
+  var archivedSerials={};
+  Object.keys(latest||{}).forEach(function(id){var p=latest[id];if(p&&p.type==='cash-expense'&&p.record&&p.record.archived&&p.record.serial)archivedSerials[p.record.serial]=Math.max(archivedSerials[p.record.serial]||0,Date.parse(p.record.updatedAt||p.updatedAt||'')||0);});
+  Object.keys(CASH_SYNC_TYPES).forEach(function(type){
+    var cfg=CASH_SYNC_TYPES[type];
+    cashEnsureIds(type,cfg.get()||[]).forEach(function(rec){
+      var p=latest[rec.syncId];
+      var localT=Date.parse(rec.updatedAt||rec.createdAt||'')||0;
+      if(type==='expense'&&!rec.archived&&rec.serial&&archivedSerials[rec.serial]!==undefined&&localT<=archivedSerials[rec.serial]){
+        rec.archived=true;rec.tombArchived=true;return;
+      }
+      if(p){
+        var payT=Date.parse((p.record&&p.record.updatedAt)||p.updatedAt||'')||0;
+        if(localT<=payT)return; /* 本機不比總倉庫新：總倉庫最後一列為準，不上傳舊資料 */
+        if(p.contentHash===cashContentHash(type,rec))return;
+      }
+      var pending=cashPendingLoad();pending.push(cashBuildEvent(type,rec));cashPendingSave(pending);queued++;
+    });
+    if(type==='expense'&&typeof dedupeExpenses==='function'){var m=dedupeExpenses(cfg.get()||[]);cfg.set(m);try{localStorage.setItem(cfg.key,JSON.stringify(m));}catch(e){}}
+  });
+  return queued;
+}
+function cashRefreshUi(){
+  try{
+    var today=document.getElementById('cashDate').value;
+    var out=document.getElementById('outRows');
+    if(out){
+      Array.prototype.slice.call(out.children).forEach(function(tr){
+        var inp=tr.querySelector('input');if(inp&&/^支-/.test(inp.value))tr.remove();
+      });
+      expenseList.filter(function(x){return x.dateStr===today&&!x.archived;}).forEach(function(x){
+        if(!Array.prototype.some.call(out.children,function(tr){var i=tr.querySelector('input');return i&&i.value.indexOf(x.serial)===0;}))
+          addCashRow('outRows',x.serial+' '+normalizeCat(x.cat)+' '+x.payee,x.amount);
+      });
+    }
+    renderWizardStats();recalcAll();
+  }catch(e){}
+}
+async function cashSyncFromWarehouse(manual){
+  if(cashSyncBusy&&!manual)return {ok:false};
+  cashSyncStatus('⏳ 正在跟總倉庫同步現金明細…');
+  try{
+    await cashFlushPending();
+    var rows=await cashBridgeList('操作紀錄');
+    var res=cashReplayRows(rows);
+    var queued=cashQueueLocalMissing(res.latest);
+    cashSyncReady=true;
+    if(queued)await cashFlushPending();
+    cashRefreshUi();
+    var pending=cashPendingLoad().length;
+    if(!pending)cashSyncStatus('✅ 已從總倉庫同步（'+res.applied+' 筆事件），這台看到的是最新一份。');
+    return {ok:true,applied:res.applied,queued:queued,pending:pending};
+  }catch(e){
+    cashSyncReady=true;cashRefreshUi();
+    cashSyncStatus('⚠️ 總倉庫讀不到，先用這台裝置紀錄顯示，沒有洗掉資料；網路好了按立即同步或重新整理。待同步 '+cashPendingLoad().length+' 筆。');
+    return {ok:false,pending:cashPendingLoad().length};
+  }
+}
+/* 攔截四類清單寫入：新增/修改/封存/貼上拆筆都自動排同步事件 */
+Object.keys(CASH_SYNC_TYPES).forEach(function(type){
+  var cfg=CASH_SYNC_TYPES[type];
+  cashEnsureIds(type,cfg.get()||[]);
+  cashSnapshot[type]=cashSnapshotOf(type,cfg.get()||[]);
+});
+var cashOrigSetItem=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(key,value){
+  cashOrigSetItem(key,value);
+  if(!cashSyncReady)return;
+  var type=null;Object.keys(CASH_SYNC_TYPES).forEach(function(t){if(CASH_SYNC_TYPES[t].key===key)type=t;});
+  if(!type)return;
+  var list=[];try{list=JSON.parse(value||'[]');}catch(e){return;}
+  if(!Array.isArray(list))return;
+  cashEnsureIds(type,list);
+  var before=cashSnapshot[type]||{},seen={};
+  list.forEach(function(rec){
+    seen[rec.syncId]=true;
+    if(before[rec.syncId]!==cashContentHash(type,rec))cashQueueRecord(type,rec);
+  });
+  Object.keys(before).forEach(function(id){
+    if(!seen[id]){var tomb={syncId:id,archived:true};cashQueueRecord(type,tomb);}
+  });
+  cashSnapshot[type]=cashSnapshotOf(type,list);
+};
+function cashSetIdentity(v){try{localStorage.setItem('my_cash_identity',v||'');}catch(e){}cashApplyIdentity();}
+function cashApplyIdentity(){
+  var sel=document.getElementById('cashIdentity');if(!sel)return;
+  var v='';try{v=localStorage.getItem('my_cash_identity')||'';}catch(e){}
+  sel.value=v;
+  var delivery=v.indexOf('配送')>=0;
+  document.getElementById('cashDeliveryLock').style.display=delivery?'block':'none';
+  ['.kpi-row','.iso-bar','.tabs','.sheet-paper','.log-wrap'].forEach(function(q){
+    document.querySelectorAll(q).forEach(function(el){el.style.display=delivery?'none':'';});
+  });
+  document.querySelectorAll('.wizard').forEach(function(el){el.style.display=delivery?'none':'';});
+}
+</script>
+
+<style id="v31-denom-full">
+.denom-tbl{table-layout:fixed;width:100%}
+.denom-tbl th:nth-child(1),.denom-tbl td:nth-child(1){width:44% !important}
+.denom-tbl th:nth-child(2),.denom-tbl td:nth-child(2){width:24% !important}
+.denom-tbl th:nth-child(3),.denom-tbl td:nth-child(3){width:32% !important}
+.denom-face{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;font-size:20px !important;min-width:150px}
+.denom-inp{width:100% !important;box-sizing:border-box !important;min-width:64px}
+.denom-sub{white-space:nowrap !important;overflow:visible !important}
+.denom-col{min-width:340px}
+@media(max-width:640px){.denom-face{font-size:18px !important;min-width:132px}.denom-col{min-width:0}}
+</style>
+</body>
+<script>document.getElementById('pasteLingyue').addEventListener('paste',function(){setTimeout(parseLingyueText,50);});</script>
+<style id="v22-landscape-onepage">
+/* v22 橫式一頁：螢幕三欄／手機上下；列印 A4 橫向一頁，上彙總、下匯款支票單筆，只印末五碼 */
+@media screen and (min-width:1100px){
+  .wrap{max-width:1560px !important}
+  .three-col{grid-template-columns:1.05fr 1.2fr .72fr !important;gap:12px !important}
+  .denom-col{grid-column:auto !important;max-width:none !important}
+  #inRows .income-doc,#outRows td:first-child input{white-space:nowrap !important;font-size:15px !important;letter-spacing:0 !important}
+}
+@media screen and (max-width:1099px){
+  .three-col{grid-template-columns:1fr !important}
+  .denom-col{grid-column:auto !important;max-width:none !important}
+  #inRows .income-doc,#outRows td:first-child input{white-space:nowrap !important}
+}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  html,body{width:285mm !important;height:auto !important;overflow:visible !important;background:#fff !important;padding:0 !important;margin:0 !important;font-size:12px !important}
+  .wrap{max-width:none !important;width:285mm !important;margin:0 !important}
+  .no-print,.top-bar,.guide-banner,.tabs,.kpi-row,.iso-bar,.wizard,.log-wrap,#caicaiLoader,.roc-manual{display:none !important}
+  #view-inner,#view-outer{display:none !important}
+  .sheet-paper{box-shadow:none !important;border:none !important;padding:0 !important;margin:0 !important;width:285mm !important}
+  #view-cash>div:first-child{font-size:17px !important;margin-bottom:4px !important}
+  .three-col{display:grid !important;grid-template-columns:102mm 118mm 61mm !important;gap:2mm !important;align-items:start !important}
+  .denom-col{grid-column:auto !important;max-width:none !important}
+  table.cash-tbl{width:100% !important;table-layout:fixed !important;font-size:11.5px !important;border-collapse:collapse !important}
+  table.cash-tbl th{font-size:12px !important;padding:3px 2px !important;white-space:nowrap !important}
+  table.cash-tbl td{padding:1px 2px !important;overflow:hidden !important}
+  table.cash-tbl input,table.cash-tbl select{font-size:11.5px !important;padding:2px 1px !important;min-height:0 !important;height:19px !important;border:none !important;background:#fff !important;width:100% !important}
+  #inRows input,#outRows input{font-size:11.5px !important;padding:2px 1px !important}
+  #inRows .income-doc,#outRows td:first-child input{font-size:11px !important;white-space:nowrap !important;letter-spacing:-.3px !important}
+  #inRows input.num-inp,#outRows input.num-inp{font-size:12.5px !important;font-weight:800 !important;text-align:right !important}
+  .sum-box{margin-top:4mm !important}
+  .sum-grid{grid-template-columns:repeat(4,1fr) !important}
+  .sum-cell{padding:4px 6px !important}
+  .sum-cell .t{font-size:11.5px !important}
+  .sum-cell .n{font-size:19px !important;margin-top:1px !important}
+  #prevBalance{font-size:17px !important;padding:2px !important;min-height:0 !important;height:26px !important}
+  .diff-banner{font-size:15px !important;padding:5px !important}
+  #view-cash>div:last-child{margin-top:3mm !important;font-size:12px !important}
+}
+
+  .screen-cash-detail{display:none !important}
+  #printSheet{display:block !important}
+  .print-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+  .print-tbl th{background:#3E5366;color:#fff;border:1px solid #333;padding:5px 6px;text-align:center;white-space:nowrap;overflow:hidden}
+  .print-tbl td{border:1px solid #333;padding:5px 6px;text-align:center;overflow-wrap:anywhere;vertical-align:middle}
+  .print-tbl td.money-cell{text-align:right;font-weight:800;white-space:nowrap}
+  .print-denom{font-size:12px;font-weight:bold;padding:4px 2px;line-height:1.5}
+  .print-section-title{font-size:15px;font-weight:900;margin:4mm 0 1.5mm}
+  .print-empty{font-size:12.5px;font-weight:bold;border:1px solid #333;padding:5px 8px}
+  .print-tbl.print-compact{font-size:10.5px}
+  .print-tbl.print-compact th,.print-tbl.print-compact td{padding:2.5px 4px}
+  .print-tbl.print-tiny{font-size:9px}
+  .print-tbl.print-tiny th,.print-tbl.print-tiny td{padding:1.5px 3px}
+  #view-cash>div:first-child{font-size:18px !important}
+</style>
+<style id="v24-denom-month">
+/* v24 螢幕：三欄填寫區在最上面看得到，列印預覽在最下面；列印：只印預覽一張 */
+@media screen{
+  .screen-cash-detail{display:grid !important}
+  .sum-box.screen-cash-detail{display:block !important}
+  div.screen-cash-detail[style]{display:flex !important}
+  #printSheet{display:block !important}
+  .print-preview-wrap{margin-top:22px;border-top:3px dashed #B9C6CF;padding-top:14px}
+  .print-preview-title{font-size:20px;font-weight:900;color:#3E5366;margin-bottom:10px}
+  .denom-col{background:#FFF7D6;border:3px solid #D8B84A;border-radius:16px;padding:14px}
+  .denom-title{font-size:26px;font-weight:900;line-height:1.3;color:#7C4A03;margin-bottom:6px}
+  .denom-hint{font-size:16px;font-weight:bold;color:#5B4A1F;line-height:1.5;margin-bottom:10px}
+  .denom-tbl th{font-size:18px !important;padding:12px 6px !important}
+  .denom-tbl td{padding:8px 6px !important;background:#fff}
+  .denom-coin-row td{background:#FFF3C4 !important}
+  .denom-face{font-size:21px;font-weight:900;white-space:nowrap;text-align:left !important;padding-left:12px !important}
+  .denom-inp{min-height:64px !important;font-size:26px !important;font-weight:900 !important;text-align:center !important;background:#FFFFFF !important;border:3px solid #D97706 !important;border-radius:12px !important}
+  .denom-sub{text-align:right;font-size:20px;font-weight:900;white-space:nowrap}
+  #actualSumCell{font-size:24px}
+}
+@media print{
+  .screen-cash-detail{display:none !important}
+  .print-preview-wrap{margin:0 !important;border:none !important;padding:0 !important}
+  .print-preview-title{display:none !important}
+  #printSheet{display:block !important}
+}
+<style id="v30-print">
+.print-page-title{font-size:17px;font-weight:900;margin:6px 0}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  .print-page{page-break-after:always}
+  .print-page2{page-break-after:auto}
+  .print-tbl{font-size:14px !important}
+  .print-tbl th,.print-tbl td{padding:6px 8px !important}
+  .print-section-title{font-size:17px !important}
+  .print-denom{font-size:14px !important}
+}
+@media screen{.print-page{border:2px solid #B9C6CF;border-radius:12px;padding:14px;margin-bottom:16px}.print-tbl{width:100%;border-collapse:collapse}.print-tbl th{background:#3E5366;color:#fff;border:1px solid #333;padding:6px}.print-tbl td{border:1px solid #333;padding:6px;text-align:center}.print-tbl td.money-cell{text-align:right;font-weight:800}}
+</style>
+</html>
